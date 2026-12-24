@@ -1,0 +1,15 @@
+<drawables>
+    <bitmap id="LauncherIcon" filename="launcher_icon.png" dithering="none" />
+    <bitmap id="zen0" filename="zen0.png" dithering="none" />
+    <bitmap id="zen1" filename="zen1.png" dithering="none" />
+    <bitmap id="zen2" filename="zen2.png" dithering="none" />
+    <bitmap id="zen3" filename="zen3.png" dithering="none" />
+    <bitmap id="zen4" filename="zen4.png" dithering="none" />
+    <bitmap id="zen5" filename="zen5.png" dithering="none" />
+    <bitmap id="zen6" filename="zen6.png" dithering="none" />
+    <bitmap id="tx_in" filename="tx_in.png" dithering="none" />
+    <bitmap id="tx_out" filename="tx_out.png" dithering="none" />
+    <bitmap id="tx_start" filename="tx_start.png" dithering="none" />
+    <bitmap id="tx_done" filename="tx_done.png" dithering="none" />
+    <bitmap id="tx_hint" filename="tx_hint.png" dithering="none" />
+</drawables>

@@ -1,0 +1,13 @@
+plugins{id 'java'}
+repositories{google();maven{url 'https://maven-central.storage-download.googleapis.com/maven2'}}
+configurations{tools;aapt{transitive=false};sdk{transitive=false};robo}
+dependencies{
+ tools 'com.android.tools:r8:8.13.17'
+ tools 'com.android.tools.build:apksig:8.13.0'
+ aapt 'com.android.tools.build:aapt2:8.13.0-13719691:linux'
+ sdk 'org.robolectric:android-all:16-robolectric-13921718'
+ robo 'org.robolectric:robolectric:4.16'
+ robo 'junit:junit:4.13.2'
+ robo 'org.robolectric:android-all-instrumented:16-robolectric-13921718-i7'
+}
+tasks.register('fetch',Copy){ ['tools','aapt','sdk','robo'].each{c-> from(configurations[c]){into c} }; into 'libs'; duplicatesStrategy='exclude'}

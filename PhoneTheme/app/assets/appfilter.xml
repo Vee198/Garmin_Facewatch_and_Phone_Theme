@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <iconback img1="frame_highlow" img2="frame_chiro" img3="frame_euro" img4="frame_ferrero"/>
+  <iconmask img1="frame_mask"/>
+  <scale factor="0.56"/>
+  <item component="ComponentInfo{com.google.android.dialer/com.google.android.dialer.extensions.GoogleDialtactsActivity}" drawable="ic_phone"/>
+  <item component="ComponentInfo{com.google.android.contacts/com.android.contacts.activities.PeopleActivity}" drawable="ic_contacts"/>
+  <item component="ComponentInfo{com.google.android.apps.messaging/com.google.android.apps.messaging.ui.ConversationListActivity}" drawable="ic_message"/>
+  <item component="ComponentInfo{com.android.camera/com.android.camera.Camera}" drawable="ic_camera"/>
+  <item component="ComponentInfo{com.miui.gallery/com.miui.gallery.activity.HomePageActivity}" drawable="ic_gallery"/>
+  <item component="ComponentInfo{com.google.android.apps.photos/com.google.android.apps.photos.home.HomeActivity}" drawable="ic_gallery"/>
+  <item component="ComponentInfo{com.android.settings/com.android.settings.MainSettings}" drawable="ic_settings"/>
+  <item component="ComponentInfo{com.android.deskclock/com.android.deskclock.DeskClockTabActivity}" drawable="ic_clock"/>
+  <item component="ComponentInfo{com.google.android.calendar/com.android.calendar.AllInOneActivity}" drawable="ic_calendar"/>
+  <item component="ComponentInfo{com.xiaomi.calendar/com.android.calendar.homepage.AllInOneActivity}" drawable="ic_calendar"/>
+  <item component="ComponentInfo{com.miui.calculator/com.miui.calculator.cal.CalculatorActivity}" drawable="ic_calculator"/>
+  <item component="ComponentInfo{com.google.android.calculator/com.android.calculator2.Calculator}" drawable="ic_calculator"/>
+  <item component="ComponentInfo{com.android.chrome/com.google.android.apps.chrome.Main}" drawable="ic_browser"/>
+  <item component="ComponentInfo{com.mi.android.globalFileexplorer/com.android.fileexplorer.FileExplorerTabActivity}" drawable="ic_files"/>
+  <item component="ComponentInfo{com.miui.notes/com.miui.notes.ui.NotesListActivity}" drawable="ic_notes"/>
+  <item component="ComponentInfo{com.miui.weather2/com.miui.weather2.ActivityWeatherMain}" drawable="ic_weather"/>
+  <item component="ComponentInfo{com.google.android.gm/com.google.android.gm.ConversationListActivityGmail}" drawable="ic_mail"/>
+  <item component="ComponentInfo{com.google.android.apps.maps/com.google.android.maps.MapsActivity}" drawable="ic_maps"/>
+  <item component="ComponentInfo{com.android.vending/com.android.vending.AssetBrowserActivity}" drawable="ic_store"/>
+  <item component="ComponentInfo{com.miui.securitycenter/com.miui.securityscan.MainActivity}" drawable="ic_security"/>
+  <item component="ComponentInfo{com.android.thememanager/com.android.thememanager.ThemeResourceTabActivity}" drawable="ic_themes"/>
+  <item component="ComponentInfo{com.android.soundrecorder/com.android.soundrecorder.SoundRecorder}" drawable="ic_recorder"/>
+  <item component="ComponentInfo{com.miui.compass/com.miui.compass.CompassActivity}" drawable="ic_compass"/>
+  <item component="ComponentInfo{com.veerachai.cattheme/com.veerachai.cattheme.MainActivity}" drawable="ic_cat"/>
+</resources>

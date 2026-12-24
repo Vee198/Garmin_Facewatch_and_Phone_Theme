@@ -1,0 +1,16 @@
+<drawables>
+    <bitmap id="LauncherIcon" filename="launcher_icon.png" dithering="none" />
+    <bitmap id="highlow_happy0" filename="highlow_happy0.png" dithering="none" />
+    <bitmap id="highlow_happy1" filename="highlow_happy1.png" dithering="none" />
+    <bitmap id="ferrero_idle0" filename="ferrero_idle0.png" dithering="none" />
+    <bitmap id="ferrero_idle1" filename="ferrero_idle1.png" dithering="none" />
+    <bitmap id="chiro_idle0" filename="chiro_idle0.png" dithering="none" />
+    <bitmap id="chiro_idle1" filename="chiro_idle1.png" dithering="none" />
+    <bitmap id="euro_sleep0" filename="euro_sleep0.png" dithering="none" />
+    <bitmap id="euro_sleep1" filename="euro_sleep1.png" dithering="none" />
+    <bitmap id="st_full" filename="st_full.png" dithering="none" />
+    <bitmap id="st_ok" filename="st_ok.png" dithering="none" />
+    <bitmap id="st_low" filename="st_low.png" dithering="none" />
+    <bitmap id="st_empty" filename="st_empty.png" dithering="none" />
+    <bitmap id="st_none" filename="st_none.png" dithering="none" />
+</drawables>

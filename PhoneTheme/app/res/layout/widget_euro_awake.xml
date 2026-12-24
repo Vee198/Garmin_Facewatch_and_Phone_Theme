@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- written by tools/make_widget_art.py -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/cat" android:layout_width="match_parent" android:layout_height="match_parent">
+  <ViewFlipper android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="0dp" android:autoStart="true" android:flipInterval="150" android:measureAllChildren="false">
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_euro_t2"/>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_euro_t3"/>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_euro_t4"/>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_euro_t4"/>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_euro_t3"/>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_euro_t2"/>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_euro_t1"/>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_euro_t0"/>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_euro_t0"/>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_euro_t1"/>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_euro_t2"/>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_euro_t3"/>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_euro_t4"/>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_euro_t4"/>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_euro_t3"/>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_euro_t2"/>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_euro_half"/>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_euro_shut"/>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_euro_half"/>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_euro_t2"/>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_euro_t1"/>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_euro_t0"/>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_euro_t0"/>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_euro_t1"/>
+  </ViewFlipper>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal">
+    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="74" android:orientation="vertical">
+      <TextView android:id="@+id/head" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="52"/>
+      <TextView android:id="@+id/belly" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="34"/>
+      <TextView android:id="@+id/paw" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="14"/>
+    </LinearLayout>
+    <TextView android:id="@+id/tail" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="26"/>
+  </LinearLayout>
+</FrameLayout>

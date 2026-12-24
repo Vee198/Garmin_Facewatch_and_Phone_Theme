@@ -1,0 +1,5 @@
+<fonts>
+    <font id="Big" filename="big.fnt" antialias="false" />
+    <font id="Small" filename="small.fnt" antialias="false" />
+    <font id="Thai" filename="thai.fnt" antialias="false" />
+</fonts>

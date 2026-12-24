@@ -1,0 +1,7 @@
+name = "garmin-status"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[[kv_namespaces]]
+binding = "STATUS_KV"
+id = "PASTE_KV_NAMESPACE_ID_HERE"

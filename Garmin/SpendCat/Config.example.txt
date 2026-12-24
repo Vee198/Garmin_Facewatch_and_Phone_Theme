@@ -1,0 +1,5 @@
+// Config.mc - written by cloud/SETUP_CLOUD.bat. Keep it private: the token opens your data.
+import Toybox.Lang;
+
+const CLOUD_URL   = "";       // "" = no upload, expenses stay on the watch
+const CLOUD_TOKEN = "";

@@ -1,0 +1,17 @@
+<drawables>
+    <bitmap id="LauncherIcon" filename="launcher_icon.png" dithering="none" />
+    <bitmap id="ic_cup" filename="ic_cup.png" dithering="none" />
+    <bitmap id="ic_nocup" filename="ic_nocup.png" dithering="none" />
+    <bitmap id="ic_sun" filename="ic_sun.png" dithering="none" />
+    <bitmap id="ic_moon" filename="ic_moon.png" dithering="none" />
+    <bitmap id="ph_light" filename="ph_light.png" dithering="none" />
+    <bitmap id="ph_wait" filename="ph_wait.png" dithering="none" />
+    <bitmap id="ph_coffee" filename="ph_coffee.png" dithering="none" />
+    <bitmap id="ph_last" filename="ph_last.png" dithering="none" />
+    <bitmap id="ph_stop" filename="ph_stop.png" dithering="none" />
+    <bitmap id="ph_wind" filename="ph_wind.png" dithering="none" />
+    <bitmap id="ph_sleep" filename="ph_sleep.png" dithering="none" />
+    <bitmap id="lb_now" filename="lb_now.png" dithering="none" />
+    <bitmap id="lb_bed" filename="lb_bed.png" dithering="none" />
+    <bitmap id="lb_tap" filename="lb_tap.png" dithering="none" />
+</drawables>

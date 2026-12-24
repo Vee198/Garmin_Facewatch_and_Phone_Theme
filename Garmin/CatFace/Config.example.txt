@@ -1,0 +1,5 @@
+// Config.mc - written by cloud/SETUP_CLOUD.bat. Keep it private: the token opens your data.
+import Toybox.Lang;
+
+(:background) const CLOUD_URL   = "";       // "" = appointments off
+(:background) const CLOUD_TOKEN = "";

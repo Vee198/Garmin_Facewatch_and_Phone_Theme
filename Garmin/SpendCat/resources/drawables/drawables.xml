@@ -1,0 +1,19 @@
+<drawables>
+    <bitmap id="LauncherIcon" filename="launcher_icon.png" dithering="none" />
+    <bitmap id="ic_food" filename="ic_food.png" dithering="none" />
+    <bitmap id="ic_coffee" filename="ic_coffee.png" dithering="none" />
+    <bitmap id="ic_travel" filename="ic_travel.png" dithering="none" />
+    <bitmap id="ic_shop" filename="ic_shop.png" dithering="none" />
+    <bitmap id="ic_cat" filename="ic_cat.png" dithering="none" />
+    <bitmap id="ic_other" filename="ic_other.png" dithering="none" />
+    <bitmap id="tx_food" filename="tx_food.png" dithering="none" />
+    <bitmap id="tx_coffee" filename="tx_coffee.png" dithering="none" />
+    <bitmap id="tx_travel" filename="tx_travel.png" dithering="none" />
+    <bitmap id="tx_shop" filename="tx_shop.png" dithering="none" />
+    <bitmap id="tx_cat" filename="tx_cat.png" dithering="none" />
+    <bitmap id="tx_other" filename="tx_other.png" dithering="none" />
+    <bitmap id="tx_today" filename="tx_today.png" dithering="none" />
+    <bitmap id="tx_undo" filename="tx_undo.png" dithering="none" />
+    <bitmap id="tx_save" filename="tx_save.png" dithering="none" />
+    <bitmap id="tx_saved" filename="tx_saved.png" dithering="none" />
+</drawables>

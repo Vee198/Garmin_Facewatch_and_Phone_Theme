@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <version>1</version>
+  <category title="CatTheme"/>
+  <item drawable="ic_phone"/>
+  <item drawable="ic_contacts"/>
+  <item drawable="ic_message"/>
+  <item drawable="ic_camera"/>
+  <item drawable="ic_gallery"/>
+  <item drawable="ic_settings"/>
+  <item drawable="ic_clock"/>
+  <item drawable="ic_calendar"/>
+  <item drawable="ic_calculator"/>
+  <item drawable="ic_browser"/>
+  <item drawable="ic_files"/>
+  <item drawable="ic_notes"/>
+  <item drawable="ic_music"/>
+  <item drawable="ic_weather"/>
+  <item drawable="ic_mail"/>
+  <item drawable="ic_maps"/>
+  <item drawable="ic_store"/>
+  <item drawable="ic_video"/>
+  <item drawable="ic_security"/>
+  <item drawable="ic_themes"/>
+  <item drawable="ic_recorder"/>
+  <item drawable="ic_compass"/>
+  <item drawable="ic_download"/>
+  <item drawable="ic_scanner"/>
+  <item drawable="ic_remote"/>
+  <item drawable="ic_health"/>
+  <item drawable="ic_cloud"/>
+  <item drawable="ic_wallet"/>
+  <item drawable="ic_watch"/>
+  <item drawable="ic_cat"/>
+</resources>

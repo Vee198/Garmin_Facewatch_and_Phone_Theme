@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.veerachai.cattheme" android:versionCode="3" android:versionName="1.2">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
+    <uses-feature android:name="android.software.live_wallpaper" android:required="false"/>
+    <!-- no permissions: the app has no internet access and reads nothing personal -->
+    <application android:label="บ้านแมว" android:icon="@drawable/ic_cat" android:allowBackup="false" android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+            <!-- lets launchers that read icon packs (Nova, Lawnchair, ...) find the cat icons -->
+            <intent-filter><action android:name="org.adw.launcher.THEMES"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
+            <intent-filter><action android:name="com.novalauncher.THEME"/><category android:name="com.novalauncher.category.CUSTOM_ICON_PICKER"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
+            <intent-filter><action android:name="com.gau.go.launcherex.theme"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
+        </activity>
+        <activity android:name=".PlayActivity" android:exported="false"/>
+        <service android:name=".CatWallpaper" android:label="บ้านแมว" android:exported="true" android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter><action android:name="android.service.wallpaper.WallpaperService"/></intent-filter>
+            <meta-data android:name="android.service.wallpaper" android:resource="@xml/wallpaper"/>
+        </service>
+        <receiver android:name=".CatWidget$Highlow" android:label="เปี๊ยก" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_highlow"/>
+        </receiver>
+        <receiver android:name=".CatWidget$Chiro" android:label="ชิโร่" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_chiro"/>
+        </receiver>
+        <receiver android:name=".CatWidget$Euro" android:label="รถถัง" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_euro"/>
+        </receiver>
+        <receiver android:name=".CatWidget$Ferrero" android:label="เฟอเรโร่" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_ferrero"/>
+        </receiver>
+    </application>
+</manifest>

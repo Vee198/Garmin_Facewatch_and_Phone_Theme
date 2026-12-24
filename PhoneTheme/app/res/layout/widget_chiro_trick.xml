@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- written by tools/make_widget_art.py -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/cat" android:layout_width="match_parent" android:layout_height="match_parent">
+  <ViewFlipper android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="28dp" android:autoStart="true" android:flipInterval="350" android:measureAllChildren="false">
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_chiro_trick0"/>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitEnd" android:src="@drawable/w_chiro_trick1"/>
+  </ViewFlipper>
+  <TextView android:id="@+id/say" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|center_horizontal" android:maxLines="2" android:gravity="center" android:textStyle="bold" android:textSize="13sp" android:textColor="#3A2A33" android:background="@drawable/bubble" android:paddingLeft="10dp" android:paddingRight="10dp" android:paddingTop="4dp" android:paddingBottom="4dp"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal">
+    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="74" android:orientation="vertical">
+      <TextView android:id="@+id/head" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="52"/>
+      <TextView android:id="@+id/belly" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="34"/>
+      <TextView android:id="@+id/paw" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="14"/>
+    </LinearLayout>
+    <TextView android:id="@+id/tail" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="26"/>
+  </LinearLayout>
+</FrameLayout>
