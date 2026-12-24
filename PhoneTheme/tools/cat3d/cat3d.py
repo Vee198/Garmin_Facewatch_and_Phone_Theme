@@ -7,11 +7,11 @@ from skimage.measure import marching_cubes
 FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'app', 'assets', 'Itim.ttf')
 V = lambda *a: np.array(a, float)
 def lin(h): c = np.array([int(h[i:i+2], 16) for i in (0, 2, 4)])/255; return np.where(c <= .04045, c/12.92, ((c+.055)/1.055)**2.4)
-CATS = {
- "highlow": dict(coat="D98A3A", dark="A85A1E", light="EDB877", belly="E3A059", nose="B8705A", eye="A9A03C", eye2="5E6A1E", fur=.050, ear=1.22, fat=.90, lid=.92, brow=.12, seed=1),
- "chiro":   dict(coat="A4A8AE", dark="1C1D22", light="D9DBDE", belly="B9BCC1", nose="A8604F", eye="A8A545", eye2="59642A", fur=.055, ear=.95, fat=1.0,  lid=.66, brow=.02, seed=2),
- "euro":    dict(coat="EFE3D0", dark="1E1718", light="FBF5EA", belly="F7EFE2", nose="17110F", eye="8FC4F2", eye2="2E6FB8", fur=.075, ear=.92, fat=1.42, lid=.74, brow=.30,   seed=3),
- "ferrero": dict(coat="C99A5B", dark="4E3522", light="F0DDBB", belly="DDB87F", nose="B06A58", eye="E8A21E", eye2="8A5208", fur=.165, ear=.84, fat=1.26, lid=.70, brow=.46, seed=4),
+CATS = {   # colours and marks follow the owner's photos of 24 Dec 2026. lean = ears outwards, hw = head width, nw = nose width, pup = pupil (size, width)
+ "highlow": dict(coat="CD8A44", dark="93501F", light="EBC08A", belly="DFA05A", nose="BE8272", eye="A79A45", eye2="5F5A22", fur=.048, ear=1.04, lean=.21, fat=.86, lid=.84, brow=.12, hw=.94, nw=1.45, pup=(28, .74), seed=1),
+ "chiro":   dict(coat="9B9EA3", dark="17181C", light="E9E8E6", belly="CFCECC", nose="B8603F", eye="AEBB48", eye2="5E7A2C", fur=.055, ear=1.02, lean=.20, fat=1.02, lid=.70, brow=.05, hw=1.0, nw=1.12, pup=(29, .74), seed=2),
+ "euro":    dict(coat="E9DCC8", dark="1A1414", light="FAF3E8", belly="F3E9DA", nose="100C0C", eye="9DB6CF", eye2="4C6A8C", fur=.072, ear=.96, lean=.15, fat=1.42, lid=.66, brow=.26, hw=1.04, nw=1.40, pup=(25, .84), seed=3),
+ "ferrero": dict(coat="C89A5E", dark="3E2A1C", light="F6EEE2", belly="D9AC6C", nose="A8604F", eye="E3AE34", eye2="8C6212", fur=.165, ear=.92, lean=.25, fat=1.26, lid=.74, brow=.44, hw=1.04, nw=1.0, pup=(31, .95), seed=4),
 }
 # ------------------------------------------------------------------ distance helpers
 def ell(P, c, r): q = (P-c)/r; k = np.linalg.norm(q, axis=-1); return (k-1)*min(r)
@@ -35,7 +35,7 @@ class Cat:
         if pose == "pet": tilt = -.20+.07*s.k; nod = .10
         if pose == "looku": nod = -.20
         if s.lie: tilt = .34+.07*s.k; nod = -.04
-        s.R = rot("y", tilt)@rot("x", nod+(.06 if name == "ferrero" else 0))@rot("z", yaw); s.hc = V(0, -.10, 1.40)
+        s.R = rot("y", tilt)@rot("x", nod+(.06 if name == "ferrero" else 0))@rot("z", yaw); s.hc = V(0, -.10, 1.40+(.03 if name == "highlow" else 0))
         s.mouth = trick and name in ("chiro", "ferrero", "highlow") or s.lie
         s.paw = trick and name == "highlow"; w = trick and name == "euro"; tf = min(f, 1.14)+max(0, f-1.14)*.45
         a = (tail-.5)*1.1
@@ -52,7 +52,7 @@ class Cat:
     def ears(s, Q):
         d = 9*np.ones(Q.shape[:-1]); k = s.c["ear"]
         for sx in (-1, 1):
-            a, b = V(sx*.28, .04, .25), V(sx*(.28+.16*k), .02, .25+.35*k); q = Q.copy(); q[..., 1] = (q[..., 1]-.04)*2.1+.04
+            a, b = V(sx*.28, .04, .25), V(sx*(.28+s.c["lean"]*k), .02, .25+.34*k); q = Q.copy(); q[..., 1] = (q[..., 1]-.04)*2.1+.04
             e = cap(q, a, b, .195, .034); inner = cap(q, a+V(0, -.20, .03), b+V(0, -.11, -.04), .135, .01); d = np.minimum(d, np.maximum(e, -inner))
         return d*.55
     def parts(s, P):
@@ -69,7 +69,7 @@ class Cat:
             elif s.wave and sx == 1: e = V(.66, -.30, .98); l = smin(cap(P, V(.22*f, -.12, .78), e, .13, .10), ell(P, e+V(.03, -.02, .07), V(.12, .10, .14)), .06)
             else: l = smin(cap(P, V(sx*.17*f, -.14, .66), V(sx*.16*f, -.31, .10), .135, .105), ell(P, V(sx*.165*f, -.40, .085), V(.125, .16, .088)), .07)
             legs = np.minimum(legs, l); legs = np.minimum(legs, ell(P, V(sx*.43*f, -.27, .075), V(.12, .19, .078)))
-        head = smin(ell(Q, V(0, 0, 0), V(.47, .40, .385)), ell(Q, V(-.19, -.20, -.12), V(.23, .21, .19)), .12); head = smin(head, ell(Q, V(.19, -.20, -.12), V(.23, .21, .19)), .12)
+        hw = s.c["hw"]; head = smin(ell(Q, V(0, 0, 0), V(.47*hw, .40, .385)), ell(Q, V(-.19, -.20, -.12), V(.23, .21, .19)), .12); head = smin(head, ell(Q, V(.19, -.20, -.12), V(.23, .21, .19)), .12)
         if s.n == "ferrero":
             for sx in (-1, 1): head = smin(head, cap(Q, V(sx*.34, -.10, -.10), V(sx*.545, -.06, -.27), .125, .012), .07)
         if s.n == "euro":
@@ -90,38 +90,65 @@ class Cat:
         ti = np.argmin(np.linalg.norm(P[:, None]-s.tail[None], axis=2), 1)/(len(s.tail)-1)
         ax = np.abs(x)
         front = smooth(-P[:, 1], -.05, .22)*(1-smooth(np.abs(P[:, 0]), .10, .26))
+        spk = np.modf(np.abs(np.sin(P@V(127.1, 311.7, 74.7))*43758.5))[0]              # one random number per hair, for salt-and-pepper fur
+        pz, px = P[:, 2], P[:, 0]; th = np.arctan2(px, -P[:, 1]+.1); line = lambda d, w_, e_=.012: smooth(w_-np.abs(d), 0, e_); F_ = y < -.05; sock = {q_: np.zeros(m, bool) for q_ in (-1, 1)}      # paw areas, also when the paws are in the air
+        if s.wave: sock[1] = np.linalg.norm(P-V(.68, -.32, 1.03), axis=1) < .20
+        for sx, pw in s.beans.items(): sock[sx] = np.linalg.norm(P-pw[0], axis=1) < .20; sock["h%d" % sx] = np.linalg.norm(P-pw[1], axis=1) < .20
+        if n == "chiro":
+            mix(np.where(bd, front*smooth(1.02-pz, 0, .5)*.95, 0), light)                                             # white belly and throat
+            mix(np.where(bd, smooth(pz, .93, 1.0)*front*.9, 0), light)
+            mix(np.where(bd, smooth(np.sin(pz*11+2.2*np.abs(th)+w*3.2), .0, .45)*(1-front), 0), dark)
+            for z0, k_ in ((.90, .75), (.80, .6)): mix(np.where(bd, line(pz-z0-.55*px*px+w*.03, .026, .02)*k_, 0), dark)   # necklaces
+            mix(np.where(lg, smooth(pz, .20, .5)*.25, 0), dark)
+            for z0, w_ in ((.50, .040), (.385, .034), (.27, .016), (.20, .012)): mix(np.where(lg, line(pz-z0+w*.03, w_, .02)*.95, 0), dark)
+            mix(np.where(tl, smooth(np.sin(ti*24-1), -.35, .15)*.97, 0), dark); mix(np.where(tl, smooth(ti, .74, .82), 0), dark)
+        if n == "highlow":
+            mix(np.where(bd, front*.55, 0), belly); mix(np.where(bd, smooth(np.sin(pz*19+1.2*np.abs(th)+w*5), .25, .8)*(1-front)*.38, 0), dark)
+            mix(np.where(lg, smooth(np.sin(pz*24+w*2), .5, .95)*.35*smooth(pz, .2, .3), 0), dark); mix(np.where(lg, smooth(.16-pz, 0, .1)*.35, 0), light)
+            mix(np.where(tl, smooth(np.sin(ti*34), .0, .5)*.6*smooth(ti, .2, .5), 0), dark); mix(np.where(tl, smooth(ti, .88, .95)*.8, 0), dark)
+        if n == "ferrero":
+            smoke = lin("5B4A3E"); mix(np.where(bd, np.clip(smooth(noise(P*V(1, 1, .45), 15, 8), .0, .7)*.62+smooth(np.sin(pz*17+1.4*np.abs(th)+w*6), .35, .9)*.45, 0, .8)*(1-front*.55)*np.where(spk < .25, .35, 1), 0), smoke)
+            mix(np.where(bd, front*.35, 0), belly); mix(np.where(bd, smooth(pz, .86, .95)*smooth(.24-np.abs(px), 0, .10)*(P[:, 1] < 0)*.95, 0), light)      # white bib right under the chin only
+            for z0 in (.62, .50, .38, .27): mix(np.where((lg | (bd & (P[:, 1] < -.2))) & (np.abs(px) > .10) & (np.abs(px) < .38), line(pz-z0+w*.05, .026, .022)*.80, 0), dark)
+            mix(np.where(lg, np.maximum(smooth(.17-pz+w*.05, 0, .07)*(not s.lie), sum(v_ for v_ in sock.values()) > 0)*.92, 0), lin("2E221C"))                                      # dark socks
+            mix(np.where(tl, smooth(np.sin(ti*26), .2, .7)*.45, 0), dark); mix(np.where(tl, smooth(ti, .42, .66)*.92, 0), lin("3F3633"))      # smoky tail end
         if n in ("highlow", "chiro", "ferrero"):
-            k = {"highlow": .55, "chiro": .97, "ferrero": .55}[n]
-            mix(np.where(bd, front*.85, 0), belly if n != "ferrero" else light)
-            th = np.arctan2(P[:, 0], -P[:, 1]+.1)
-            if n == "chiro": band = np.sin(P[:, 2]*11+2.2*np.abs(th)+w*3.2)
-            else: band = np.sin(P[:, 2]*15+1.2*np.abs(th)+w*4)
-            mix(np.where(bd, smooth(band, .05, .5)*(1-front)*k, 0), dark)
-            mix(np.where(lg, smooth(np.sin(P[:, 2]*24+w*2), .25, .7)*k*.9*smooth(P[:, 2], .10, .2), 0), dark)
-            mix(np.where(tl, smooth(np.sin(ti*30), -.1, .4)*k, 0), dark); mix(np.where(tl, smooth(ti, .88, .95)*k, 0), dark)
-            # forehead M, crown lines, cheek stripes
-            up = smooth(z, .10, .17)*(y < .35); lines = np.maximum.reduce([smooth(.021-np.abs(ax-o-(z-.1)*g), 0, .012) for o, g in ((.0, 0), (.065, .10), (.135, .22))])
-            mix(np.where(part == 2, up*lines*min(1, k+.25), 0), dark)
-            ch = smooth(ax, .27, .36)*smooth(.018-np.abs(((z+.02+(ax-.3)*.5) % .105)-.05), 0, .014)*(z < .06)*(z > -.22); mix(np.where(part == 2, ch*k, 0), dark)
-            back = (y > .1) & hd; mix(np.where(back, smooth(np.sin(x*26+w*2), .1, .6)*k, 0), dark)
-            muz = smooth(.17-np.sqrt((x/1.05)**2+((z+.17)/.62)**2), 0, .05)*(y < -.2); mix(np.where(part == 2, muz*(1 if n != "highlow" else .45), 0), light)
-            if n == "highlow": mix(np.where(part == 2, smooth(.10-np.sqrt((x/.55)**2+((z+.02)/1.2)**2), 0, .05)*(y < -.2)*.5, 0), dark)
-            else:
-                for sx in (-1, 1): mix(np.where(part == 2, smooth(.035-np.abs(np.hypot(x-sx*.175, (z-.03)*1.05)-.155), 0, .02)*(y < -.1)*.6, 0), light)
-            mix(np.where(part == 3, .30, 0), dark)
-        else:                                                         # Euro: cream with a smoky black mask, ears and tail
-            mix(np.where(bd, smooth(noise(P, 6, 8), .25, .7)*.55*(1-front)*smooth(P[:, 1], -.1, .2), 0), lin("8D7B6E"))
-            r = np.sqrt((x/.335)**2+((z+.02)/.315)**2)+noise(P, 16, 3)*.10; mix(np.where(part == 2, smooth(1-r, 0, .28)*(y < .02)*.97, 0), dark)
-            mix(np.where(part == 2, smooth(.035-np.abs(x-.012), 0, .02)*smooth(z, .12, .2)*.75*(y < .2), 0), dark)
-            for sx in (-1, 1): mix(np.where(part == 2, smooth(.03-np.hypot((x-sx*.30)*.8, z-.235), 0, .04)*.5*(y < 0), 0), light)
-            mix(np.where(part == 3, .96, 0), dark); mix(np.where(tl, smooth(ti, .02, .25)*.93, 0), dark)
-            mix(np.where(lg & (P[:, 0] < 0) & (P[:, 1] < -.05), smooth(.50-P[:, 2], 0, .2)*.93, 0), dark); mix(np.where(lg & (P[:, 0] > 0), .8, 0), light)
+            k = {"highlow": .78, "chiro": .97, "ferrero": .92}[n]; up = smooth(z, .10, .17)*(y < .35)
+            if n == "ferrero": mix(np.where(part == 2, smooth(z, .20, .34)*smooth(.24-ax, 0, .12)*.62, 0), lin("55483C"))
+            lines = np.maximum.reduce([smooth((.020 if n != "highlow" else .015)-np.abs(ax-o-(z-.1)*g), 0, .012)*smooth(z, z1, z1+.05) for o, g, z1 in (((.0, 0, .16), (.055, .10, .11), (.118, .20, .09)) if n != "highlow" else ((.045, .10, .20), (.135, .16, .13)))])
+            mix(np.where(part == 2, up*lines*k, 0), dark); mix(np.where((part == 2) & F_, line(ax-.190, .014)*smooth(z, .175, .20)*smooth(.27-z, 0, .03)*k, 0), dark)      # dash over each eye
+            ch = smooth(ax, .30, .37)*smooth(.016-np.abs(((z+.02+(ax-.3)*.5) % .115)-.055), 0, .014)*(z < .06)*(z > -.20); mix(np.where(part == 2, ch*k*(.5 if n == "highlow" else .85), 0), dark)
+            mix(np.where((y > .1) & hd, smooth(np.sin(x*26+w*2), .1, .6)*k*.8, 0), dark)
+            for sx in (-1, 1):                                                                                          # pale fur round the eyes
+                e_ = np.hypot((x-sx*.185)/1.0, (z-.035)*1.0); mix(np.where((part == 2) & F_, smooth(.205-e_, 0, .05)*{"chiro": .80, "ferrero": .38, "highlow": .30}[n]*smooth(sx*(.20-ax)*sx+.05, 0, .08), 0), light)
+            muz = smooth(.17-np.sqrt((x/1.05)**2+((z+.185)/.62)**2), 0, .04)*(y < -.2); jaw = smooth(-z, .10, .15)*smooth(.20-ax, 0, .06)*(y < -.1)
+            if n == "highlow": mix(np.where(part == 2, np.maximum(smooth(.115-np.sqrt((x/.62)**2+((z+.03)/1.3)**2), 0, .05)*.55, muz*.45)*(y < -.2), 0), dark)
+            else: mix(np.where(part == 2, np.maximum(muz, jaw)*(1 if n == "chiro" else .92), 0), light)
+            if n == "ferrero": mix(np.where(part == 2, smooth(.075-ax, 0, .03)*smooth(z, -.095, -.07)*smooth(.075-z, 0, .06)*(y < -.2)*.75, 0), lin("7A4E28"))      # brown nose bridge
+            if n == "chiro": mix(np.where(part == 2, smooth(.05-ax, 0, .03)*smooth(z, -.09, -.06)*smooth(.02-z, 0, .05)*(y < -.2)*.5, 0), lin("6F665F"))
+            if n != "highlow":                                                                                          # rows of whisker spots
+                for sx in (-1, 1):
+                    for a_ in range(3):
+                        for b_ in range(4): mix(np.where((part == 2) & (y < -.2), smooth(.011-np.hypot(x-sx*(.070+.032*b_), z+.128+.028*a_-.006*b_), 0, .005)*.9, 0), dark)
+            tip = smooth(z-.25-.34*s.c["ear"], -.13, -.03); mix(np.where(part == 3, .22+.7*tip*(n != "highlow"), 0), dark)
+        if n == "euro":                                                                                                 # tortie point: black centre, salt-and-pepper sides, white crown and chin
+            br = lin("7F6652"); mix(np.where(bd, smooth(noise(P, 7, 8)+.25*noise(P, 19, 9), .05, .6)*.78*(1-front*.93), 0), br); mix(np.where(bd, front*.7, 0), light)
+            mot = smooth(1-np.sqrt((x/.46)**2+((z+.065)/.315)**2)+noise(P, 17, 3)*.07, 0, .26); mix(np.where((part == 2) & (y < .02), mot*np.where(spk < .24, .40, .95), 0), dark)
+            brow_ = np.zeros(m)
+            for sx in (-1, 1): brow_ = np.maximum(brow_, smooth(.075-np.hypot((x-sx*.25)*.75, (z-.205)*1.4), 0, .05))
+            mix(np.where((part == 2) & F_, brow_*np.where(spk < .7, .85, .3), 0), lin("CDBFB0"))
+            mid = np.maximum(smooth(1-np.sqrt((x/.135)**2+((z+.09)/.17)**2), 0, .35), smooth(.075-np.abs(x-.02), 0, .05)*smooth(z, -.1, 0)*smooth(.27-z, 0, .15)); mix(np.where((part == 2) & (y < .05), mid*.97, 0), dark)
+            mix(np.where(part == 2, smooth(z, .27, .35)*.9, 0), light); mix(np.where((part == 2) & (y < 0), smooth(-z, .235, .27)*.95, 0), light)
+            mix(np.where(part == 3, np.where(spk < .12, .6, .96), 0), dark); mix(np.where(tl, smooth(ti, .02, .25)*.92, 0), lin("33261F"))
+            hind = (np.abs(px) > .30*s.c["fat"]) & ~sock[1] & ~sock[-1] & (pz < .45); left = (px < 0) & ~hind; right = (px > 0) & ~hind
+            left = left & ~sock[1]; mix(np.where(lg & (left | sock[-1]), np.maximum(smooth(.52-pz, 0, .2), sock[-1])*np.where(spk < .2, .55, .90), 0), lin("3B2C24")); mix(np.where(lg & right, smooth(noise(P, 12, 4), -.2, .4)*.6*smooth(pz, .15, .25), 0), br); mix(np.where(lg & (right | sock[1]), np.maximum(smooth(.17-pz, 0, .04), sock[1])*.95, 0), light)
+            mix(np.where(lg & hind, np.where(spk < .25, .4, .75), 0), lin("4A382D"))
         # inner ear
         if True:
             k = s.c["ear"]; di = 9*np.ones(m); q = Q.copy(); q[:, 1] = -.12          # pink only inside, with a rim of coat around it
-            for sx in (-1, 1): di = np.minimum(di, cap(q, V(sx*.29, -.12, .27), V(sx*(.29+.17*k), -.12, .27+.30*k), .115, .004))
+            for sx in (-1, 1): di = np.minimum(di, cap(q, V(sx*.29, -.12, .27), V(sx*(.29+s.c["lean"]*k), -.12, .27+.29*k), .115, .004))
             inn = np.where((part == 3) & ((N@s.R)[:, 1] < -.1), smooth(-di, -.012, .012)*.9, 0)
-            mix(inn, lin("D9958A") if n != "euro" else lin("9A6A66"))
+            mix(inn, lin({"euro": "6E5450", "chiro": "C9A8A0", "ferrero": "D9B0A2", "highlow": "DDA08C"}[n]))
         return col, part
 
 # ------------------------------------------------------------------ Blender side
@@ -175,8 +202,8 @@ def build(name, pose, tail, eyes):
     for i, sx in enumerate((-1, 1)):
         gaze = V(sx*.06*(s.gx == 0)+s.gx, -1, .02+s.gz); gaze /= np.linalg.norm(gaze); ang = np.degrees(np.arccos(np.clip(sv@gaze, -1, 1)))
         # pupil: big and round, slightly tall
-        up = V(0, 0, 1); q = sv-np.outer(sv@gaze, gaze); el = np.hypot(q[:, 0]/.86, q[:, 2]/1.05); el = np.degrees(np.arcsin(np.clip(el, 0, 1))); el = np.where(sv@gaze > 0, el, 180)
-        pr = {"chiro": 33, "ferrero": 28, "highlow": 33, "euro": 27}[name]+(7 if s.pose == "bite" else 0); iris, edge = lin(c["eye"]), lin(c["eye2"])
+        up = V(0, 0, 1); q = sv-np.outer(sv@gaze, gaze); el = np.hypot(q[:, 0]/c["pup"][1], q[:, 2]/1.08); el = np.degrees(np.arcsin(np.clip(el, 0, 1))); el = np.where(sv@gaze > 0, el, 180)
+        pr = c["pup"][0]+(9 if s.pose == "bite" else 0); iris, edge = lin(c["eye"]), lin(c["eye2"])
         if ghost: iris, edge = lin("FF3B30"), lin("8A0A14")
         ec = np.tile(lin("1A1210"), (len(sv), 1)); t = smooth(ang, pr+6, 64)[:, None]; k = ang < 66; ec[k] = (iris*(1-t)+edge*t)[k]; ec[(q[:, 2] > .15) & k] *= .72; ec[el < pr] = lin("050404")
         em = mat("eye%d" % i, rough=.25, coat=1, attr=True, emit=lin("FF2A20") if ghost else None); b = em.node_tree.nodes["Principled BSDF"]
@@ -195,14 +222,15 @@ def build(name, pose, tail, eyes):
                 base = lin("4B3A36") if name == "euro" else (lin(c["coat"])*.62); mesh("lid", s.wld(lv+EC[i]), ff, furM, np.tile(base, (len(lv), 1)))
         lr = np.random.RandomState(40+i); ld = lr.randn(5200, 3); ld /= np.linalg.norm(ld, axis=1, keepdims=True); ld = ld[(ld[:, 1] < .15) & (ld[:, 2]*ER*1.055-br*ld[:, 0]*ER*1.055 > cut+.004)]      # short fur on the upper lid
         if len(ld):
-            fw = np.tile(V(0, .1, 1), (len(ld), 1))+lr.randn(len(ld), 3)*.2; fw -= np.sum(fw*ld, 1)[:, None]*ld; ll = .026*lr.uniform(.6, 1.1, (len(ld), 1)); bc = lin("3A2C29") if name == "euro" else lin(c["coat"])*.85
+            fw = np.tile(V(0, .1, 1), (len(ld), 1))+lr.randn(len(ld), 3)*.2; fw -= np.sum(fw*ld, 1)[:, None]*ld; ll = .026*lr.uniform(.6, 1.1, (len(ld), 1)); bc = lin("5A4A44") if name == "euro" else (lin(c["coat"])*.85 if name != "chiro" else lin("8E9094"))
             curves("lidfur", np.stack([s.wld(EC[i]+ld*ER*1.055+ll*(ld*.45*w_+fw*w_*.8)) for w_ in np.linspace(0, 1, 4)], 1), np.array([.0042, .0040, .003, .0008]), mat("lidhair", rough=.5, attr=True), bc*lr.uniform(.8, 1.2, (len(ld), 1)))
         # dark rim along the upper lid
         th = np.linspace(math.pi*1.02, math.pi*1.98, 30); z0 = [cut+br*ER*math.cos(t_) for t_ in th]; rim = []
         for t_, z_ in zip(th, z0): r_ = math.sqrt(max((ER*1.06)**2-min(abs(z_), ER)**2, 1e-6)); rim.append(EC[i]+V(r_*math.cos(t_), r_*math.sin(t_), z_))
         tube(s.wld(np.array(rim)), .0085 if op > .1 else .012, mat("rim", lin("1B1110"), .4))
     # nose, mouth, whiskers
-    nv = sv*V(.047, .032, .032); nv[:, 0] *= 1+.55*np.clip(nv[:, 2]/.032, -1, 1); mesh("nose", s.wld(nv+V(0, -.462, -.082)), sf, mat("nose", lin(c["nose"]), .3, .35))
+    nv = sv*V(.047, .032, .032); nv[:, 0] *= 1+.55*np.clip(nv[:, 2]/.032, -1, 1); nv[:, 0] *= c["nw"]; nv[:, 2] *= 1+.25*(c["nw"]-1); mesh("nose", s.wld(nv+V(0, -.462, -.082)), sf, mat("nose", lin(c["nose"]), .38, .25))
+    if name in ("chiro", "ferrero"): mesh("noserim", s.wld(nv*V(1.24, .9, 1.26)+V(0, -.452, -.083)), sf, mat("noserim", lin("1D1412"), .5))
     ink = mat("ink", lin("2A1512"), .6); L = lambda pts: tube(s.wld(np.array(pts)), .006, ink)
     if not s.mouth:
         L([V(0, -.478, -.112), V(0, -.476, -.150)])
@@ -220,7 +248,7 @@ def build(name, pose, tail, eyes):
     idx = rng.choice(len(f), n, p=area/area.sum()); u = rng.rand(n, 2); fl = u.sum(1) > 1; u[fl] = 1-u[fl]; P = tri[idx, 0]+u[:, :1]*(tri[idx, 1]-tri[idx, 0])+u[:, 1:]*(tri[idx, 2]-tri[idx, 0]); M = normal(P); C, part = s.paint(P, M); Q = s.loc(P)
     keep = np.ones(n, bool)
     for E in EC: keep &= ~((np.linalg.norm(Q-E, axis=1) < ER*1.10))
-    keep &= np.linalg.norm((Q-V(0, -.47, -.085))/V(.066, .05, .042), axis=1) > 1
+    keep &= np.linalg.norm((Q-V(0, -.47, -.085))/V(.066*c["nw"], .05, .042), axis=1) > 1
     if s.mouth: keep &= np.linalg.norm((Q-V(0, -.43, -.232))/V(.094, .12, .070), axis=1) > 1
     P, M, C, Q, part = P[keep], M[keep], C[keep], Q[keep], part[keep]
     nt_ = 15000; tu = rng.rand(nt_)**.9; tp, tn, td = on_tail(tu, rng.rand(nt_)*2*math.pi); tn = tn+td*np.clip((tu-.95)/.05, 0, 1)[:, None]*1.5; tn /= np.linalg.norm(tn, axis=1, keepdims=True); tc, _ = s.paint(tp, tn, True)
@@ -239,9 +267,17 @@ def build(name, pose, tail, eyes):
     ws = np.linspace(0, 1, 5); pts = np.stack([P+ln[:, None]*(M*lift*(w_*(1-.35*w_))+flow*(w_*.45+.55*w_*w_)+drop*w_*w_*.5) for w_ in ws], 1); C = C*rng.uniform(.80, 1.18, n)[:, None]
     curves("fur", pts, np.array([.0046, .0044, .0038, .0026, .0007])*(1.15 if name == "ferrero" else 1), mat("hair", rough=.5, attr=True, hair=True), C)
     for e_, e2_ in s.beans.values():                                    # toe beans
-        bm = mat("bean", lin("E58F92" if name in ("highlow", "ferrero") else ("D98A90" if name == "chiro" else "6A4548")), .45, .2)
+        bm = mat("bean", lin("E58F92" if name == "highlow" else "7A5450" if name == "ferrero" else ("4A3538" if name == "chiro" else "6A4548")), .45, .2)
         for q_, z_ in ((e_+V(0, -.18, .02), 1), (e2_+V(0, -.155, 0), 1.05)):
             for dx, dz, r_ in ((0, -.028, .046), (-.062, .040, .024), (-.022, .066, .025), (.024, .066, .025), (.064, .040, .024)): mesh("bean", sv*V(r_*z_, .030, r_*.85*z_)+q_+V(dx*z_, .012*(r_ < .04), dz*z_), sf, bm)
+    wc = lin({"highlow": "F0D2AC", "chiro": "E6E4E2", "euro": "B9A698", "ferrero": "F4E6D2"}[name]); er = np.random.RandomState(77); k = c["ear"]; E_ = []
+    for sx in (-1, 1):
+        for _ in range(170 if name == "ferrero" else 110):
+            u = er.rand(); a = V(sx*(.215+.10*u*k+er.normal(0, .012)), -.075-.02*er.rand(), .27+.17*u*k); d = V(sx*(.55+er.normal(0, .15)), -.28+er.normal(0, .10), .75+er.normal(0, .15)); L_ = (.17 if name == "ferrero" else .12)*er.uniform(.5, 1.1)*k
+            E_.append([a+d*L_*q_+V(sx*.03, 0, -.03)*q_*q_ for q_ in np.linspace(0, 1, 5)])
+        for _ in range(26):
+            a = V(sx*(.28+c["lean"]*k), .02, .25+.34*k)+er.normal(0, .010, 3); d = V(sx*.35, -.03, 1)+er.normal(0, .12, 3); E_.append([a+d*.075*q_ for q_ in np.linspace(-.3, 1, 5)])
+    ec_ = np.array([wc*er.uniform(.85, 1.1) if i_ % (len(E_)//2) < len(E_)//2-26 else lin(c["dark"]) for i_ in range(len(E_))]); curves("earwisps", s.wld(np.array(E_)), np.linspace(.0032, .0006, 5), mat("wisp", rough=.5, attr=True), ec_)
     outfit(s, name)
     return s
 

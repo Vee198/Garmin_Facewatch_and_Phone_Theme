@@ -13,6 +13,11 @@ Read this and SKILL.md before changing anything; update both after every change.
 - `CatWidget.java`: four 2x2 home-screen widgets with 3D cats. Widgets only get taps, so invisible touch areas split the cat; reaction shows 3.5 s. Tail swing, blink and reactions = ViewFlipper in the layout. Asleep 23-06 (refresh every 30 min).
 - `PlayActivity`/`PlayView.java`: full screen; eyes follow the finger, rubbing counts one stroke per third of the cat's width. Counters on screen are counted there since it was opened.
 - Owner's wishes: Ferrero = pointed cheeks, scowl, plump, very fluffy, crown. Euro = dark, fierce, chubby, sash "Miss Galaxy". Highlow = cheeky, hits. Chiro = CEO, complains.
+- Marks taken from the owner's photos (24 Dec 2026; the photos are NOT in this repo, one shows his staff card):
+  - Ferrero: golden with smoky streaks, dark forehead lines, brown nose bridge, white only on chin and a small wavy bib, dark socks and pads, smoky dark tail end, amber eyes.
+  - Euro: black mask with silver hairs, pale brows, white crown and chin, brown patches on back and hips, left front paw dark, right front paw white, grey-blue eyes, big black nose.
+  - Highlow: ginger, no white, long neck, big ears, wide pinkish nose, russet muzzle, ringed tail, olive eyes.
+  - Chiro: silver with black bars, white belly/throat/eye lines, spots at the whiskers, brick nose with black rim, yellow-green eyes, black tail end.
 - `tools/cat3d/`: Blender-in-Python sculpt with fur, coats copied by eye from the owner's photos (the photos are not in this repo). `renders/` holds the finished pictures; `make_widget_art.py` crops them and writes the layouts.
 - `build.sh`: art > link > javac > tests (Robolectric, real drawing) > .mtz > d8 > sign > verify.
 - `key/` signs updates. Lose it and the app must be uninstalled before a new version installs.
