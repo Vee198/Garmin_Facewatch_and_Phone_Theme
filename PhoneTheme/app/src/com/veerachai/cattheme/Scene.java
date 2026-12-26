@@ -31,7 +31,12 @@ public final class Scene {
     static final int[] FEET = {189, 260, 296, 226};       // ... and floor line y
     static final int INK = Color.rgb(0x3A, 0x2A, 0x33);
 
-    private static final class Cat { String pose = "idle"; long from, until; String say; long sayUntil; }
+    /** Receives who speaks, the words and the matching cat sound. Only things started by a tap are given to it: left alone, the wallpaper is silent. */
+    interface Speaker { void say(int who, String line, String sound); }
+    Speaker speaker;
+    private Banter.Step[] script; private int stepNo; private long scriptAt; private boolean loud;     // the scene the cats are playing together
+
+    private static final class Cat { String pose = "idle"; boolean rev; long from, until; String say; long sayUntil; }
 
     private final Context ctx;
     private final Bitmap art = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
@@ -95,7 +100,7 @@ public final class Scene {
     }
 
     private void act(int i, String pose, long now, long ms, String say) {
-        Cat c = cats[i]; c.pose = pose; c.from = now; c.until = now + ms;
+        Cat c = cats[i]; c.pose = pose; c.from = now; c.until = now + ms; c.rev = false;
         if (say != null) { c.say = say; c.sayUntil = now + 3500; }
     }
 
@@ -103,16 +108,17 @@ public final class Scene {
 
     private void next(int i, long now) {
         int h = hour(now), n = rnd.nextInt(10);
-        boolean speak = talk && now >= nextTalk;
+        boolean speak = talk && now >= nextTalk && script == null;
         String pose, say;
         if (bedtime(h)) {
             if (i == FERRERO && h < 4 && n == 0) { pose = "spook"; say = "ผีสิงมาแล้ว~"; }
-            else { pose = nap(i); say = n == 1 ? "นอนได้แล้ว ทาส" : null; }
-        } else if (battery < LOW_BATTERY && !charging && n < 5) { pose = "sad"; say = "ชาร์จมือถือด้วย"; }
-        else if (n < 4) { pose = "idle"; say = n == 0 ? pick("มองอะไร", "ไปหาเงินมาซื้อขนม", "เมี้ยว~") : null; }
-        else if (n < 6) { pose = nap(i); say = i == FERRERO ? "ลำโพงนี้ของฉัน" : i == EURO ? "พุงนี้ห้ามจับ" : null; }
-        else if (n == 6) { pose = "happy"; say = "รักทาสนะ"; }
-        else if (n == 7) { pose = "eat"; say = "ง่ำๆ อร่อย"; }
+            else { pose = nap(i); say = n == 1 ? i == EURO ? "แอะ (มานอนกอดกัน)" : "นอนได้แล้ว ทาส" : null; }
+        } else if (battery < LOW_BATTERY && !charging && n < 5) { pose = "sad"; say = i == EURO ? "แอะ... (ชาร์จด้วย)" : "ชาร์จมือถือด้วย"; }
+        else if (n < 4) { pose = "idle"; say = n == 0 ? pick(LIFE[i]) : null; }
+        else if (n < 6) { pose = nap(i); say = i == FERRERO ? "ลำโพงนี้ของฉัน" : i == EURO ? "แอะ (ขอพุงอุ่นๆ)" : null; }
+        else if (n == 6) { pose = "happy"; say = i == EURO ? "แอะ~ (รักทาสนะ)" : i == FERRERO ? "แอออ้~ พ่อจ๋า" : "รักทาสนะ"; }
+        else if (n == 7) { pose = "eat"; say = i == EURO ? "แอะๆ (อร่อย)" : "ง่ำๆ อร่อย"; }
+        else if (speak && who == ALL && n == 8) { idle(i, now); play(Banter.any(rnd), now, false); return; }
         else { trick(i, n == 8, now, speak); if (speak) nextTalk = now + 25000; return; }
         long ms = pose.equals("idle") || pose.equals(nap(i)) ? 9000 + rnd.nextInt(9000) : 5000;
         act(i, pose, now, ms, speak ? say : null);
@@ -120,14 +126,44 @@ public final class Scene {
     }
     private String pick(String... s) { return s[rnd.nextInt(s.length)]; }
 
-    /** Every cat has two moves of its own (same list as the watch face). */
-    private void trick(int i, boolean first, long now, boolean speak) {
-        String pose, say;
-        if (i == HIGHLOW)      { pose = first ? "butt" : "slap";  say = first ? "โหม่ง! โป๊ก!" : "ตบทีเดียวหลับ"; }
-        else if (i == CHIRO)   { pose = first ? "rant" : "groom"; say = first ? pick("ประชุมด่วน เดี๋ยวนี้!", "งานเสร็จยัง ทาส!", "ใครทำชามว่าง!") : "คัน ขอเกาแป๊บ"; }
-        else if (i == EURO)    { pose = first ? "queen" : "belly"; say = first ? "มงลงแล้วค่ะ!" : "พุงนี้ห้ามจับ"; }
-        else                   { pose = first ? "spook" : "sleep"; say = first ? "ผีสิงมาแล้ว~" : "ลำโพงนี้ของฉัน"; }
-        act(i, pose, now, 5000, speak ? say : null);
+    private static final String[][] LIFE = {{"มองอะไร มีเรื่องเหรอ", "อมิตาพุทธ โยม", "วันนี้จะชนะ CEO"}, {"...", "ชามว่าง! ใครดูแล!", "ไปหาเงินมาซื้อขนม"}, {"แอะ", "แอะ แอะ (อุ้มหน่อย)", "แอะ (มาเบียดกัน)"}, {"แอออ้~", "น่ารำคาญ", "พ่ออยู่ไหน"}};
+    private void idle(int i, long now) { act(i, "idle", now, 3000, null); }
+
+    /** Every cat's own moves (the first two are the same as on the watch face). Returns the sound that goes with the move. */
+    private String trick(int i, boolean first, long now, boolean speak) {
+        String pose, say, sound; boolean rev = false;
+        if (i == HIGHLOW)      { pose = first ? "butt" : "slap";  say = first ? "โหม่ง! โป๊ก!" : "หมัดเกรียน! ป้าบ!"; sound = first ? "pow" : "highlow_angry"; }
+        else if (i == CHIRO)   { pose = first ? "rant" : "groom"; say = first ? pick("ประชุมด่วน! เดี๋ยวนี้!", "งานเสร็จยัง! ทาส!", "ใครทำชามว่าง! ใคร!") : "คัน ขอเกาแป๊บ"; sound = first ? pick("chiro_talk1", "chiro_talk2", "chiro_talk3") : "chiro_scratch"; }
+        else if (i == EURO)    { pose = first ? "queen" : "belly"; say = first ? "แอะ! (มงลงแล้วค่ะ)" : "แอะ~ (เกาพุงหน่อย)"; sound = first ? "euro_talk3" : "euro_love"; }
+        else if (first && rnd.nextBoolean()) { pose = "play"; say = "บรื้นๆๆๆๆๆ!"; sound = "ferrero_rev"; rev = true; }
+        else                   { pose = first ? "spook" : "sleep"; say = first ? "ผีสิงมาแล้ว~" : "แอออ้ ลำโพงฉัน"; sound = first ? "ferrero_talk3" : "ferrero_talk1"; }
+        act(i, pose, now, rev ? 2600 : 5000, speak ? say : null); cats[i].rev = rev;
+        return sound;
+    }
+
+    // ------------------------------------------------------------------ scenes played together (words in Banter)
+    void play(Banter.Step[] s, long now, boolean withSound) { script = s; stepNo = 0; scriptAt = now; loud = withSound; nextTalk = now + Banter.length(s) + 25000; steps(now); }
+    private void steps(long now) {
+        if (script == null) return;
+        if (who != ALL || now < scriptAt || now > scriptAt + Banter.length(script)) { script = null; return; }       // the clock jumped, another cat was chosen, or it is over
+        while (stepNo < script.length && now >= scriptAt + script[stepNo].at) {
+            if (loud && Voice.busy()) { scriptAt = now - script[stepNo].at; return; }                             // let the other cat finish the sentence
+            Banter.Step s = script[stepNo++]; act(s.who, pose(s.who, s.mood), now, Banter.SHOW_MS, s.say); cats[s.who].sayUntil = now + Banter.SHOW_MS; cats[s.who].rev = s.mood.equals("rev");
+            if (loud && speaker != null && now - scriptAt - s.at < 600) speaker.say(s.who, s.say, s.sound);
+        }
+    }
+    /** The pixel picture for a mood. */
+    static String pose(int i, String mood) {
+        switch (mood) {
+            case "hit": return i == HIGHLOW ? "slap" : "claw";
+            case "angry": return i == CHIRO ? "rant" : "claw";
+            case "talk": return i == CHIRO ? "rant" : i == EURO ? "queen" : "play";
+            case "hurt": return "sad";
+            case "love": case "laugh": return "happy";
+            case "rev": return "play";
+            case "scratch": return i == CHIRO ? "groom" : "claw";
+            default: return mood;                                             // butt, eat, sleep, spook have pictures of their own
+        }
     }
 
     /** A tap at screen position (x, y). Returns true when it hit a cat. */
@@ -135,7 +171,11 @@ public final class Scene {
         place(w, h);
         float ax = view.left + x / w * view.width(), ay = view.top + y / h * view.height();
         for (int i : new int[]{EURO, CHIRO, FERRERO, HIGHLOW}) {
-            if (shown(i) && Math.abs(ax - CX[i]) <= 23 && ay <= FEET[i] + 2 && ay >= FEET[i] - 43) { trick(i, rnd.nextInt(3) > 0, now, true); return true; }
+            if (shown(i) && Math.abs(ax - CX[i]) <= 23 && ay <= FEET[i] + 2 && ay >= FEET[i] - 43) {
+                if (who == ALL && script == null && !bedtime(hour(now)) && rnd.nextInt(5) < 2) play(Banter.startedBy(i, rnd), now, true);             // two taps in five start a scene with the others
+                else { script = null; String s = trick(i, rnd.nextInt(3) > 0, now, true); if (speaker != null) speaker.say(i, cats[i].say, s); }
+                return true;
+            }
         }
         return false;
     }
@@ -159,6 +199,7 @@ public final class Scene {
     private void cat(int i, long now) {
         Cat c = cats[i]; long t = now - c.from; int f = (int) (t / 400 % 2), x = CX[i] - 23, y = FEET[i] - 41;
         if (c.pose.equals("idle")) f = t / 400 % 9 == 8 ? 2 : (int) (t / 800 % 2);
+        if (c.rev) { x += t / 250 % 2 == 0 ? 1 : -1; box.setColor(0xFFB9B4C4); for (int q = 0; q < 3; q++) { int a = (int) (t / 250 + q * 2) % 6, z = 2 + a / 2; artCanvas.drawRect(x + 44 + a * 2, y + 34 - a * 2 - z, x + 44 + a * 2 + z, y + 34 - a * 2, box); } }        // shakes and blows exhaust
         sprite(ID[i] + "_" + c.pose + f, x, y);
         int k = (int) (t / 250);
         if (c.pose.equals("butt") && f == 1) sprite("bam", x + 19, y - 5);
@@ -169,7 +210,7 @@ public final class Scene {
     }
 
     public void draw(Canvas out, int w, int h, long now) {
-        readBattery(now);
+        readBattery(now); steps(now);
         for (int i = 0; i < 4; i++) if (now >= cats[i].until || now < cats[i].from) next(i, now);
         String key = roomNow(now);
         if (!key.equals(roomKey)) { roomKey = key; if (room != null) room.recycle(); room = load("room_" + key); }

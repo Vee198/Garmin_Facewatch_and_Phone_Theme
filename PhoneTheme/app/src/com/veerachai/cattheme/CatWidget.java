@@ -53,6 +53,7 @@ public abstract class CatWidget extends AppWidgetProvider {
         Tease.Reply r = t.touch(i.getIntExtra("zone", Tease.HEAD), System.currentTimeMillis());
         p.edit().putInt("n" + w, t.count).putLong("t" + w, t.last).apply();
         AppWidgetManager.getInstance(c).updateAppWidget(id, views(c, w, id, r.pose, r.say));
+        Voice.say(c, w, r.say, r.sound);
         int mine = ++turn[w]; PendingResult wait = goAsync();
         HANDLER.postDelayed(() -> { if (mine == turn[w]) rest(c, id); if (wait != null) wait.finish(); }, SHOW_MS);
     }

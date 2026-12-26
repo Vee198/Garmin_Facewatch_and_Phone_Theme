@@ -1,8 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.veerachai.cattheme" android:versionCode="4" android:versionName="1.3">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.veerachai.cattheme" android:versionCode="6" android:versionName="1.5">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
     <uses-feature android:name="android.software.live_wallpaper" android:required="false"/>
-    <!-- no permissions: the app has no internet access and reads nothing personal -->
+    <!-- the only permission: used after "talk to the cats" is pressed. No internet access. The phone's speech recogniser turns the voice into words. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+    <queries>
+        <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
+        <intent><action android:name="android.speech.RecognitionService"/></intent>
+        <intent><action android:name="android.speech.action.RECOGNIZE_SPEECH"/></intent>
+    </queries>
     <application android:label="บ้านแมว" android:icon="@drawable/ic_cat" android:allowBackup="false" android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
@@ -11,7 +18,8 @@
             <intent-filter><action android:name="com.novalauncher.THEME"/><category android:name="com.novalauncher.category.CUSTOM_ICON_PICKER"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
             <intent-filter><action android:name="com.gau.go.launcherex.theme"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
         </activity>
-        <activity android:name=".PlayActivity" android:exported="false"/>
+        <activity android:name=".PlayActivity" android:exported="false" android:screenOrientation="portrait"/>
+        <activity android:name=".GangActivity" android:exported="false" android:screenOrientation="portrait"/>
         <service android:name=".CatWallpaper" android:label="บ้านแมว" android:exported="true" android:permission="android.permission.BIND_WALLPAPER">
             <intent-filter><action android:name="android.service.wallpaper.WallpaperService"/></intent-filter>
             <meta-data android:name="android.service.wallpaper" android:resource="@xml/wallpaper"/>

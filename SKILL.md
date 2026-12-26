@@ -9,3 +9,6 @@
 8. **Change a 3D cat**: `CATS` (colours, fur, ears, eyelids) or `outfit()` in `tools/cat3d/cat3d.py`. Test: `python cat3d.py chiro idle 0.5 1 out.png 400 20` (10 s). All 72 pictures: `render_all.py <folder>` (~40 min on 2 cores; it skips files that exist, so delete one cat to redo only that cat), convert to WebP in `renders/`, then `build.sh`. Needs `pip install bpy scikit-image`.
 9. **Fur flicker between pictures**: the body mesh must not depend on the tail; tail hairs are placed by (position, angle).
 10. **New reaction**: pose in `cat3d.py` + `render_all.py` SHOTS, name in `make_widget_art.py` (SHOTS and the `for k, ms` line), rule and words in `Tease.java`.
+11. **New scene or answer**: add steps to `FIGHTS`/`CHATS` or lines to `ANSWER` in `Banter.java` (keep lines under about 24 letters). New topic: same position in `WORDS` and `ANSWER`. The test checks sound files, pictures and width.
+12. **Change a sound**: the `S` table in `make_sounds.py`; loudness per cat in `LOUD`. The test `gangScreen` writes a film to `build/shots/film` with `sounds.txt` (time, sound) for a demo video.
+13. **Human voice sounds wrong**: pitch and pace in `Talker.PITCH`/`PACE`; words the phone misreads in `Talker.spoken()` (test `everyLineCanBeReadAloud`). Words of the tones: `Tones.LINE`.

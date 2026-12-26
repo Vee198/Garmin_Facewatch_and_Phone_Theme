@@ -5,9 +5,9 @@ B=build; T=build-tools; L=$T/libs; PKG=com/veerachai/cattheme
 [ -d $L ] || (cd $T && gradle -q --no-daemon fetch)
 SDK=$(ls $L/sdk/*.jar); mkdir -p $B/{gen,cls,dex,tcls,shots,aapt,robo}
 [ -x $B/aapt/aapt2 ] || { unzip -qo $L/aapt/*.jar aapt2 -d $B/aapt; chmod +x $B/aapt/aapt2; }
-python3 tools/make_art.py; python3 tools/make_icons.py; python3 tools/make_widget_art.py
+python3 tools/make_art.py; python3 tools/make_icons.py; python3 tools/make_widget_art.py; python3 tools/make_sounds.py
 [ -f app/assets/CatTheme.mtz ] || touch app/assets/CatTheme.mtz
-link(){ $B/aapt/aapt2 compile --dir app/res -o $B/res.zip; $B/aapt/aapt2 link -I $SDK --manifest app/AndroidManifest.xml -A app/assets --java $B/gen -o $B/base.apk -0 mtz $B/res.zip; }
+link(){ $B/aapt/aapt2 compile --dir app/res -o $B/res.zip; $B/aapt/aapt2 link -I $SDK --manifest app/AndroidManifest.xml -A app/assets --java $B/gen -o $B/base.apk -0 mtz -0 ogg $B/res.zip; }
 link
 javac -nowarn -source 11 -target 11 -cp $SDK -d $B/cls $(find app/src $B/gen -name '*.java') 2>&1 | grep -v -E "^warning|^[0-9]+ warning|^Note" || true
 [ -f $B/cls/$PKG/CatWallpaper.class ]

@@ -17,6 +17,7 @@ import android.view.ViewGroup;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.io.IOException;
@@ -51,9 +52,27 @@ public class MainActivity extends Activity {
         CheckBox talk = new CheckBox(this); talk.setText("ให้แมวพูดเองเป็นระยะ"); talk.setTypeface(font); talk.setTextSize(18); talk.setTextColor(Scene.INK); talk.setMinHeight(dp(48)); talk.setChecked(prefs.getBoolean("talk", true));
         talk.setOnCheckedChangeListener((v, on) -> { prefs.edit().putBoolean("talk", on).apply(); preview.scene.talk = on; });
         col.addView(talk, wide(6));
+        CheckBox sound = new CheckBox(this); sound.setText("เสียงแมว (เงียบเองเมื่อเครื่องปิดเสียง)"); sound.setTypeface(font); sound.setTextSize(18); sound.setTextColor(Scene.INK); sound.setMinHeight(dp(48)); sound.setChecked(prefs.getBoolean("sound", true));
+        sound.setOnCheckedChangeListener((v, on) -> prefs.edit().putBoolean("sound", on).apply()); col.addView(sound, wide(0));
+        LinearLayout kind = new LinearLayout(this); kind.setGravity(Gravity.CENTER); col.addView(kind, wide(4)); TextView[] k = new TextView[2];
+        for (int i = 0; i < 2; i++) { final boolean h = i == 0; k[i] = button(h ? "พูดเสียงคน" : "ร้องเสียงแมว", h == Voice.human(this)); LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(48), 1); lp.setMargins(dp(4), 0, dp(4), 0); kind.addView(k[i], lp);
+            k[i].setOnClickListener(v -> { prefs.edit().putBoolean("human", h).apply(); paint(k[0], h); paint(k[1], !h); Voice.cut(); if (h) sample(Scene.CHIRO); else Voice.play(this, "chiro_talk1"); }); }
         TextView set = button("ตั้งเป็นวอลเปเปอร์", true); set.setOnClickListener(v -> setWallpaper()); col.addView(set, tall(8));
+        TextView gang = button("ทั้งแก๊งคุยและตีกัน", true); gang.setOnClickListener(v -> startActivity(new Intent(this, GangActivity.class))); col.addView(gang, tall(10));
         row(col, "แหย่แมวเต็มจอ", who -> startActivity(new Intent(this, PlayActivity.class).putExtra("who", who)));
         row(col, "วางแมว 3D บนหน้าโฮม", who -> { if (!CatWidget.pin(this, who)) toast("กดค้างที่หน้าโฮม > Widgets > บ้านแมว แล้วลากมาวาง"); });
+        col.addView(label("ปรับเสียงคน: ซ้ายทุ้ม ขวาแหลม", 18), wide(18));
+        for (int i = 0; i < 4; i++) {
+            final int who = i; LinearLayout line = new LinearLayout(this); line.setGravity(Gravity.CENTER_VERTICAL); col.addView(line, wide(6)); TextView n = label(NAMES[i + 1], 17); line.addView(n, new LinearLayout.LayoutParams(dp(72), dp(48)));
+            SeekBar bar = new SeekBar(this); bar.setMax(Talker.PITCH_MAX - Talker.PITCH_MIN); bar.setProgress(Talker.pitch(this, i) - Talker.PITCH_MIN); bar.setContentDescription("ความสูงเสียง " + NAMES[i + 1]); line.addView(bar, new LinearLayout.LayoutParams(0, dp(48), 1));
+            bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() { @Override public void onProgressChanged(SeekBar b, int p, boolean user) {} @Override public void onStartTrackingTouch(SeekBar b) {}
+                @Override public void onStopTrackingTouch(SeekBar b) { prefs.edit().putInt("pitch" + who, b.getProgress() + Talker.PITCH_MIN).apply(); sample(who); } });
+        }
+        row(col, "เปลี่ยนคนพากย์", this::nextSpeaker);
+        row(col, "ฟังเสียงแจ้งเตือน", who -> tone(who, 0));
+        row(col, "ฟังเสียงปลุก (แตะซ้ำเพื่อหยุด)", who -> tone(who, 1));
+        TextView tone = button("เพิ่มเสียงแมวเข้าเครื่อง", false); tone.setOnClickListener(v -> saveTones()); col.addView(tone, tall(10));
+        col.addView(label("แล้วไปเลือกเองที่ตั้งค่าเสียง และแอปนาฬิกา", 14), wide(6));
         TextView mtz = button("บันทึกไฟล์ธีมไอคอน (.mtz)", false); mtz.setOnClickListener(v -> saveTheme()); col.addView(mtz, tall(18));
         col.addView(label("ไฟล์ธีมใช้กับแอป Themes ของ Xiaomi ที่มีปุ่ม Import เท่านั้น", 14), wide(6));
         setContentView(root); preview.scene.talk = talk.isChecked(); choose(prefs.getInt("who", Scene.ALL));
@@ -85,6 +104,39 @@ public class MainActivity extends Activity {
             try { startActivity(new Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER)); }
             catch (ActivityNotFoundException | SecurityException e2) { toast("เครื่องนี้ไม่มีหน้าตั้ง Live Wallpaper ให้เปิดจาก Settings > Wallpaper"); }
         }
+    }
+    @Override protected void onPause() { super.onPause(); Voice.hush(); Voice.cut(); }
+    /** Speaks in the settings, or tells why it cannot. */
+    private void speak(int who, String line) {
+        if (Voice.phoneSilent(this)) { toast("โทรศัพท์ปิดเสียงอยู่"); return; }
+        Talker.open(this, () -> { if (Talker.state == Talker.READY) Talker.say(this, who, line); else noThai(); });
+    }
+    private void sample(int who) { speak(who, Tones.HELLO[who]); }
+    private void noThai() {
+        Talker.close();                                                          // look again next time, a Thai voice may have been installed
+        toast("เครื่องนี้ยังไม่มีเสียงอ่านภาษาไทย ลงเสียงไทยก่อน ระหว่างนี้แมวจะร้องเสียงแมว");
+        try { startActivity(new Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)); } catch (ActivityNotFoundException e) { /* the message above says what to do */ }
+    }
+    private void nextSpeaker(int who) {
+        Talker.open(this, () -> {
+            if (Talker.state != Talker.READY) { noThai(); return; }
+            int n = Talker.speakers(); if (n < 2) toast("เครื่องนี้มีคนพากย์ไทยแค่เสียงเดียว ใช้แถบทุ้มแหลมแทน");
+            else { int s = (Talker.speaker(this, who) + 1) % n; prefs.edit().putInt("speaker" + who, s).apply(); toast("คนพากย์ที่ " + (s + 1) + " จาก " + n); }        // n = Thai speakers the phone's engine reports
+            sample(who);
+        });
+    }
+    private void tone(int who, int kind) {
+        if (!Voice.human(this)) { Voice.listen(this, Tones.KIND[kind] + "_" + Scene.ID[who]); return; }
+        if (Voice.busy()) { Voice.cut(); return; }
+        speak(who, Tones.LINE[kind][who]);
+    }
+    private void saveTones() {
+        Voice.cut(); if (Voice.human(this)) toast("กำลังอัดเสียง 8 ไฟล์...");
+        Tones.saveAll(this, Voice.human(this), (n, error) -> {
+            if (error != null) { toast("เพิ่มเสียงไม่สำเร็จ: " + error); return; }
+            toast("เพิ่มแล้ว " + n + " เสียง ชื่อขึ้นต้นด้วย CatTheme");
+            try { startActivity(new Intent(android.provider.Settings.ACTION_SOUND_SETTINGS)); } catch (ActivityNotFoundException e) { /* the tones are saved anyway */ }
+        });
     }
     private void saveTheme() {
         Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, "CatTheme.mtz");

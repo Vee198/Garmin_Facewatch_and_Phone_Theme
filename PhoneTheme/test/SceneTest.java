@@ -44,8 +44,8 @@ public class SceneTest {
     }
     @Test public void appScreen() throws Exception {
         MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get(); View v = a.getWindow().getDecorView();
-        v.measure(View.MeasureSpec.makeMeasureSpec(1280, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(3000, View.MeasureSpec.EXACTLY)); v.layout(0, 0, 1280, 3000);
-        Bitmap b = Bitmap.createBitmap(1280, 3000, Bitmap.Config.ARGB_8888); v.draw(new Canvas(b)); save(b, "app");
+        v.measure(View.MeasureSpec.makeMeasureSpec(1280, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(5000, View.MeasureSpec.EXACTLY)); v.layout(0, 0, 1280, 5000);
+        Bitmap b = Bitmap.createBitmap(1280, 5000, Bitmap.Config.ARGB_8888); v.draw(new Canvas(b)); save(b, "app");
     }
     @Test public void wallpaperServiceStarts() { assertNotNull(Robolectric.setupService(CatWallpaper.class).onCreateEngine()); }
     static View show(android.widget.RemoteViews rv, int size) {
@@ -91,4 +91,75 @@ public class SceneTest {
         for (int i = 0; i < 40 && !v.pose.equals("bite"); i++) { android.os.SystemClock.sleep(120); finger(v, 2, i % 2 == 0 ? 860 : 560, 1950); if (!v.pose.isEmpty()) seen.add(v.pose); v.draw(k); if (v.pose.equals("belly") && i < 12) save(b, "play_belly"); }
         v.draw(k); save(b, "play_bite"); finger(v, 1, 560, 1950); assertEquals("[lookl, lookr, belly, bite]", seen.toString());
     }
+    @Test public void everyLineHasASoundAndFits() throws Exception {
+        android.content.Context c = RuntimeEnvironment.getApplication(); Set<String> used = new TreeSet<>(); Paint p = new Paint(); p.setTypeface(Typeface.createFromAsset(c.getAssets(), "Itim.ttf")); p.setTextSize(1280 * .046f);
+        List<Banter.Step> all = new ArrayList<>(); for (Banter.Step[][] g : new Banter.Step[][][]{Banter.FIGHTS, Banter.CHATS}) for (Banter.Step[] x : g) all.addAll(Arrays.asList(x));
+        for (int t = 0; t < Banter.ANSWER.length; t++) for (int w = 0; w < 4; w++) for (int k = 0; k < 12; k++) all.add(Banter.answer(0, w, t, new Random(k)));
+        assertEquals(Banter.WORDS.length + 1, Banter.ANSWER.length);
+        Scene s = scene(1); java.lang.reflect.Field ce = Scene.class.getDeclaredField("cells"); ce.setAccessible(true); Map<?, ?> cells = (Map<?, ?>) ce.get(s);
+        for (Banter.Step x : all) { used.add(x.sound); assertTrue(x.say + " is too long: " + p.measureText(x.say), p.measureText(x.say) < 900); assertTrue(x.mood, cells.containsKey(Scene.ID[x.who] + "_" + Scene.pose(x.who, x.mood) + "1")); if (x.who == Scene.EURO) assertTrue("Euro only says ae: " + x.say, x.say.startsWith("แอะ")); }
+        for (String[] a : Tease.SOUND) used.addAll(Arrays.asList(a)); for (int i = 0; i < 4; i++) for (String k : new String[]{"notify_", "alarm_"}) used.add(k + Scene.ID[i]);
+        for (String l : Tease.SAY[Scene.EURO][0]) assertTrue(l.startsWith("แอะ"));
+        for (String u : used) assertTrue("no sound file " + u, Voice.raw(c, u) != 0);
+        for (Banter.Step[] f : Banter.FIGHTS) { boolean hurt = false; for (Banter.Step x : f) { assertFalse("Chiro never loses", x.who == Scene.CHIRO && x.mood.equals("hurt")); hurt |= x.who == Scene.HIGHLOW && x.mood.equals("hurt"); } assertTrue(hurt); }
+    }
+    @Test public void understandsWhatIsSaid() {
+        Random r = new Random(1); String[][] q = {{"รถถังหิวไหม", "2", "2"}, {"ชิโร่ประชุมกี่โมง", "1", "8"}, {"เฟอเรโร่เบิ้ลเครื่องหน่อย", "3", "1"}, {"เปี๊ยกหล่อจัง", "0", "4"}, {"ยูโรอ้วนแล้วนะ", "2", "5"}, {"CEO เงียบหน่อย", "1", "7"}, {"เฟอเรโร่ฟ้าสีอะไร", "3", "10"}};
+        for (String[] x : q) { Banter.Step[] a = Banter.hear(x[0], Scene.ALL, r); assertEquals(x[0], 1, a.length); assertEquals(x[0], Integer.parseInt(x[1]), a[0].who); assertTrue(x[0] + " -> " + a[0].say, Arrays.asList(Banter.ANSWER[Integer.parseInt(x[2])][a[0].who]).contains(a[0].say)); }
+        assertEquals("both that were called answer", 2, Banter.hear("ชิโร่กับรถถังสวัสดี", Scene.ALL, r).length); assertEquals("nobody called: two answer", 2, Banter.hear("หิวข้าว", Scene.ALL, r).length);
+        assertTrue("a fight", Banter.hear("เปี๊ยกต่อยกับชิโร่หน่อย", Scene.ALL, r).length > 5); assertEquals("alone on screen: only that cat", Scene.EURO, Banter.hear("ชิโร่หิวไหม", Scene.EURO, r)[0].who);
+    }
+    @Test public void wallpaperSpeaksOnlyWhenTapped() {
+        Bitmap b = Bitmap.createBitmap(160, 347, Bitmap.Config.ARGB_8888); List<String> said = new ArrayList<>(); long d = at(9); int scenes = 0;
+        Scene s = scene(5); s.speaker = (i, line, n) -> { assertNotNull(line); said.add(n); }; for (long t = d; t < d + 3600000L; t += 250) s.draw(new Canvas(b), 160, 347, t); assertEquals("an hour untouched", "[]", said.toString());
+        for (int k = 0; k < 40; k++) { long t = d + 4000000L + k * 60000L; said.clear(); s.tap(Scene.CX[k % 4], Scene.FEET[k % 4] - 18, 160, 347, t); assertEquals("one sound at once", 1, said.size()); for (long u = t; u < t + 14000; u += 250) s.draw(new Canvas(b), 160, 347, u); if (said.size() > 3) scenes++; for (String n : said) assertTrue(n, Voice.raw(RuntimeEnvironment.getApplication(), n) != 0); }
+        assertTrue("scenes together: " + scenes, scenes > 5 && scenes < 30);
+        said.clear(); for (int k = 0; k < 20; k++) { long t = at(1) + k * 60000L; s.tap(Scene.CX[0], Scene.FEET[0] - 18, 160, 347, t); s.draw(new Canvas(b), 160, 347, t + 3000); } assertEquals("no scenes at bedtime", 20, said.size());
+    }
+    @Test public void silentPhoneMeansSilentCats() {
+        android.content.Context c = RuntimeEnvironment.getApplication(); android.media.AudioManager a = c.getSystemService(android.media.AudioManager.class); a.setRingerMode(2); Voice.last = ""; Voice.play(c, "pow"); assertEquals("pow", Voice.last);
+        a.setRingerMode(1); Voice.play(c, "euro_talk1"); assertEquals("vibrate", "pow", Voice.last); a.setRingerMode(2);
+        c.getSharedPreferences("cat", 0).edit().putBoolean("sound", false).commit(); Voice.play(c, "euro_talk1"); assertEquals("switched off", "pow", Voice.last); c.getSharedPreferences("cat", 0).edit().putBoolean("sound", true).commit(); Voice.play(c, "euro_talk1"); assertEquals("euro_talk1", Voice.last);
+    }
+    static void size(View v, int w, int h) { v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)); v.layout(0, 0, w, h); }
+    @Test public void gangScreen() throws Exception {
+        GangActivity a = Robolectric.buildActivity(GangActivity.class).setup().get(); View all = a.getWindow().getDecorView(); size(all, W, H); GangView v = a.view;
+        Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888); Canvas k = new Canvas(b); long t0 = android.os.SystemClock.uptimeMillis(); v.play(Banter.FIGHTS[0], t0); int fps = 12;
+        new File(System.getProperty("shots") + "/film").mkdirs(); PrintWriter log = new PrintWriter(System.getProperty("shots") + "/film/sounds.txt"); int n = 0, at = 0;
+        for (Banter.Step[] x : new Banter.Step[][]{Banter.FIGHTS[0], Banter.CHATS[1], Banter.CHATS[0]}) {
+            v.play(x, android.os.SystemClock.uptimeMillis()); for (Banter.Step q : x) log.println((at + q.at) + " " + q.sound);
+            for (int f = 0; f < Banter.length(x) * fps / 1000; f++) {
+                all.draw(k); Bitmap half = Bitmap.createScaledBitmap(b, 640, 1386, true); try (OutputStream o = new FileOutputStream(System.getProperty("shots") + "/film/" + String.format("%04d", n++) + ".jpg")) { half.compress(Bitmap.CompressFormat.JPEG, 90, o); }
+                android.os.SystemClock.sleep(1000 / fps);
+            }
+            at = n * 1000 / fps;
+        }
+        log.close(); assertTrue("Chiro won", v.wins >= 1);
+        a.got(new ArrayList<>(List.of("รถถังหิวไหม"))); all.draw(k); save(b, "gang_heard"); assertTrue(v.say[Scene.EURO].startsWith("แอะ")); assertTrue(a.note.getText().toString().contains("รถถังหิวไหม"));
+        a.hush(); assertFalse("quiet while the owner speaks", v.picture(Scene.EURO, android.os.SystemClock.uptimeMillis()).startsWith("trick"));
+        Voice.last = ""; v.play(Banter.FIGHTS[0], android.os.SystemClock.uptimeMillis()); Voice.last = ""; android.os.SystemClock.sleep(60000); v.draw(k); assertEquals("screen was off for a minute: nothing piles up", "", Voice.last); a.hush();
+        finger(v, 1, W * .28f, H * .60f); all.draw(k); save(b, "gang_tap"); assertTrue(Arrays.asList(Tease.SAY[Scene.FERRERO][0]).contains(v.say[Scene.FERRERO]));
+    }
+    @Test public void microphoneAsksFirst() {
+        PlayActivity a = Robolectric.buildActivity(PlayActivity.class).setup().get(); a.onRequestPermissionsResult(TalkActivity.MIC, new String[]{"x"}, new int[]{-1}); assertTrue(a.note.getText().toString().contains("อนุญาต")); assertFalse(a.listening);
+        a.mic.performClick(); assertNotNull("no recogniser here, so the phone's window is tried", a.note.getText());
+        a.got(new ArrayList<>(List.of("หิวไหม"))); assertEquals("trick", a.view.pose.equals("pet") ? "trick" : a.view.pose);
+    }
+    @Before public void freshVoice() { Talker.stop(); Talker.close(); Talker.last = ""; Voice.last = ""; }
+    static void engine(int result) throws Exception { java.lang.reflect.Field f = Talker.class.getDeclaredField("tts"); f.setAccessible(true); org.robolectric.shadows.ShadowTextToSpeech.addLanguageAvailability(new Locale("th", "TH")); Shadows.shadowOf((android.speech.tts.TextToSpeech) f.get(null)).getOnInitListener().onInit(result); Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); }
+    @Test public void speaksThaiOrFallsBackToMeowing() throws Exception {
+        android.content.Context c = RuntimeEnvironment.getApplication(); c.getSystemService(android.media.AudioManager.class).setRingerMode(2);
+        Voice.say(c, Scene.CHIRO, "ไล่ออก! ป้าบ!", "chiro_angry"); assertEquals("waits for the engine", "", Talker.last); engine(0); assertEquals(Talker.READY, Talker.state); assertEquals("ไล่ออก! ป้าบ!", Talker.last);
+        Voice.say(c, Scene.EURO, "แอะ แอะ (ขอเบียดหน่อย)", "euro_talk2"); assertEquals("แอะ แอะ", Talker.last);
+        Voice.say(c, Scene.FERRERO, "บรื้นๆๆๆๆๆ!", "ferrero_rev"); assertEquals("บรื้น บรื้น บรื้น!", Talker.last); assertEquals("engine underneath", "ferrero_rev", Voice.last);
+        c.getSystemService(android.media.AudioManager.class).setRingerMode(1); Voice.say(c, 0, "โอ๊ย", "pow"); assertNotEquals("โอ๊ย", Talker.last); c.getSystemService(android.media.AudioManager.class).setRingerMode(2);
+        freshVoice(); Voice.say(c, Scene.CHIRO, "มา", "chiro_talk1"); engine(-1); assertEquals(Talker.NO_THAI, Talker.state); assertEquals("meows instead", "chiro_talk1", Voice.last); assertEquals("", Talker.last);
+    }
+    @Test public void everyLineCanBeReadAloud() {
+        List<String[]> all = new ArrayList<>(); for (Banter.Step[][] g : new Banter.Step[][][]{Banter.FIGHTS, Banter.CHATS}) for (Banter.Step[] x : g) for (Banter.Step q : x) all.add(new String[]{"" + q.who, q.say});
+        for (int w = 0; w < 4; w++) { for (String[][] t : Banter.ANSWER) for (int k = 2; k < t[w].length; k++) all.add(new String[]{"" + w, t[w][k]}); for (String[] z : Tease.SAY[w]) for (String l : z) all.add(new String[]{"" + w, l}); all.add(new String[]{"" + w, Tones.HELLO[w]}); for (String[] l : Tones.LINE) all.add(new String[]{"" + w, l[w]}); }
+        for (String[] l : all) { String t = Talker.spoken(Integer.parseInt(l[0]), l[1]); assertFalse(l[1], t.isEmpty()); assertFalse(l[1] + " -> " + t, t.matches(".*([()~]|555|ๆๆ|CEO|XXXL).*")); if (l[0].equals("2")) assertTrue(l[1] + " -> " + t, t.matches("(แอะ|[ !?,]|งั่ม)+")); }
+        assertEquals("", Talker.spoken(1, "..."));
+    }
+    @Test public void humanTonesUseEachCatsPitch() { android.content.Context c = RuntimeEnvironment.getApplication(); Set<Integer> p = new HashSet<>(); for (int i = 0; i < 4; i++) p.add(Talker.pitch(c, i)); assertEquals(4, p.size()); c.getSharedPreferences("cat", 0).edit().putInt("pitch1", 60).commit(); assertEquals(60, Talker.pitch(c, 1)); }
 }

@@ -24,7 +24,7 @@ public class CatWallpaper extends WallpaperService {
         private float downX, downY;
         private String room = "";
 
-        @Override public void onCreate(SurfaceHolder holder) { super.onCreate(holder); scene = new Scene(CatWallpaper.this); setTouchEventsEnabled(true); }
+        @Override public void onCreate(SurfaceHolder holder) { super.onCreate(holder); scene = new Scene(CatWallpaper.this); scene.speaker = (i, line, n) -> Voice.say(CatWallpaper.this, i, line, n); setTouchEventsEnabled(true); }
 
         private void settings() {
             SharedPreferences p = getSharedPreferences("cat", MODE_PRIVATE);

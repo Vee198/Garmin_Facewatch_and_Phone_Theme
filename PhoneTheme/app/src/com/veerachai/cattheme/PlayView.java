@@ -17,12 +17,12 @@ import java.util.Random;
 
 /** Full-screen cat: the eyes follow the finger, stroking the head makes it purr, rubbing the belly makes it laugh and then bite. */
 public class PlayView extends View {
-    private static final String[] LOOP = {"t2", "t3", "t4", "t4", "t3", "t2", "t1", "t0", "t0", "t1", "t2", "t3", "t4", "t4", "t3", "t2", "half", "shut", "half", "t2", "t1", "t0", "t0", "t1"};
+    static final String[] LOOP = {"t2", "t3", "t4", "t4", "t3", "t2", "t1", "t0", "t0", "t1", "t2", "t3", "t4", "t4", "t3", "t2", "half", "shut", "half", "t2", "t1", "t0", "t0", "t1"};
     private final int who; private final Tease tease;
     private final HashMap<String, Bitmap> pics = new HashMap<>();
     private final Paint pic = new Paint(Paint.FILTER_BITMAP_FLAG), box = new Paint(Paint.ANTI_ALIAS_FLAG), text = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF cat = new RectF();
-    String pose = ""; private String say = ""; private long poseAt, poseEnd; private int tickles, bites;
+    String pose = ""; private String say = ""; private long poseAt, poseEnd; private boolean rev; private int tickles, bites;
     private boolean down; private float x, y, startX, startY, rubbed;
 
     public PlayView(Context c, int who) {
@@ -48,11 +48,11 @@ public class PlayView extends View {
         long now = SystemClock.uptimeMillis(); int w = getWidth(), h = getHeight(); float s = Math.min(w * .92f, h * .55f);
         cat.set((w - s) / 2, h * .80f - s, (w + s) / 2, h * .80f);
         c.drawColor(Color.rgb(0xFF, 0xF7, 0xEA)); box.setColor(Color.rgb(0xF7, 0xC9, 0xB8)); c.drawOval(cat.left - s * .02f, cat.bottom - s * .13f, cat.right + s * .02f, cat.bottom + s * .06f, box);
-        c.save(); if (busy(now) && pose.equals("bite")) c.translate((float) Math.sin(now * .06) * s * .012f, 0);                    // shakes the finger it caught
+        c.save(); if (busy(now) && (pose.equals("bite") || rev)) c.translate((float) Math.sin(now * (rev ? .09 : .06)) * s * .012f, 0);                    // shakes the finger it caught, or like an engine
         c.drawBitmap(pic(picture(now)), null, cat, pic); c.restore();
         text.setTextSize(s * .078f); c.drawText(MainActivity.NAMES[who + 1], w / 2f, h * .11f, text);
         text.setTextSize(s * .050f); c.drawText("เกาพุงแล้ว " + tickles + " ที   โดนกัด " + bites + " ที", w / 2f, h * .11f + s * .10f, text);                    // counted here since the screen was opened
-        c.drawText("ลูบหัว ถูพุง จิ้มอุ้งเท้า ดึงหาง", w / 2f, h * .90f, text);
+        c.drawText("ลูบหัว ถูพุง จิ้มอุ้งเท้า ดึงหาง", w / 2f, h * .862f, text);
         if (busy(now)) {
             text.setTextSize(s * .070f); float bw = text.measureText(say) + s * .13f, bh = s * .14f, bx = (w - bw) / 2, by = cat.top - bh - s * .04f;
             box.setColor(Scene.INK); c.drawRoundRect(bx - s * .008f, by - s * .008f, bx + bw + s * .008f, by + bh + s * .008f, bh / 2, bh / 2, box); box.setColor(Color.WHITE); c.drawRoundRect(bx, by, bx + bw, by + bh, bh / 2, bh / 2, box);
@@ -63,10 +63,18 @@ public class PlayView extends View {
 
     private void touch(int zone) {
         long now = SystemClock.uptimeMillis(); Tease.Reply r = tease.touch(zone, now + 60000); boolean same = busy(now) && r.pose.equals(pose);
-        if (!same) poseAt = now; pose = r.pose; say = r.say; poseEnd = now + (pose.equals("bite") ? 1500 : 1300);
+        if (same && Voice.busy()) r = new Tease.Reply(r.pose, say, r.sound);                                  // rubbing on: finish the sentence first
+        else if (!same || now - soundAt > 900) { soundAt = now; Voice.say(getContext(), who, r.say, r.sound); }                       // rubbing on does not stack the same sound
+        if (!same) poseAt = now; pose = r.pose; rev = r.sound.equals("ferrero_rev") || r.sound.equals("ferrero_love"); say = r.say; poseEnd = now + (pose.equals("bite") ? 1500 : 1300);
         if (pose.equals("belly")) tickles++;
         if (pose.equals("bite")) { bites++; performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); } else performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
         invalidate();
+    }
+    private long soundAt;
+    /** Answers something the owner said into the microphone. */
+    void answer(Banter.Step s) {
+        poseAt = SystemClock.uptimeMillis(); poseEnd = poseAt + Banter.SHOW_MS; say = s.say; rev = s.mood.equals("rev"); Voice.say(getContext(), who, s.say, s.sound);
+        pose = s.mood.equals("love") || rev || s.mood.equals("eat") || s.mood.equals("sleep") ? "pet" : s.mood.equals("laugh") ? "belly" : "trick"; invalidate();
     }
     private int zoneAt() { return Tease.zone((x - cat.left) / cat.width(), (y - cat.top) / cat.height(), busy(SystemClock.uptimeMillis()) && lying()); }
 
