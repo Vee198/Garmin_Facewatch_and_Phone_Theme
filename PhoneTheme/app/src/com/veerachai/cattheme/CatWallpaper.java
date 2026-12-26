@@ -30,7 +30,7 @@ public class CatWallpaper extends WallpaperService {
             SharedPreferences p = getSharedPreferences("cat", MODE_PRIVATE);
             scene.who = p.getInt("who", Scene.ALL); scene.talk = p.getBoolean("talk", true);
         }
-        @Override public void onVisibilityChanged(boolean v) { visible = v; handler.removeCallbacks(tick); if (v) { settings(); frame(); } }
+        @Override public void onVisibilityChanged(boolean v) { visible = v; handler.removeCallbacks(tick); if (v) { settings(); frame(); if (Voice.on(CatWallpaper.this) && !Voice.muted(CatWallpaper.this)) Voice.warmAll(CatWallpaper.this); } }
         @Override public void onSurfaceChanged(SurfaceHolder s, int format, int width, int height) { super.onSurfaceChanged(s, format, width, height); w = width; h = height; settings(); frame(); }
         @Override public void onSurfaceDestroyed(SurfaceHolder s) { visible = false; handler.removeCallbacks(tick); super.onSurfaceDestroyed(s); }
         @Override public void onDestroy() { handler.removeCallbacks(tick); super.onDestroy(); }

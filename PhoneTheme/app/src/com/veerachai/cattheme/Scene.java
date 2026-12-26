@@ -112,12 +112,12 @@ public final class Scene {
         String pose, say;
         if (bedtime(h)) {
             if (i == FERRERO && h < 4 && n == 0) { pose = "spook"; say = "ผีสิงมาแล้ว~"; }
-            else { pose = nap(i); say = n == 1 ? i == EURO ? "แอะ (มานอนกอดกัน)" : "นอนได้แล้ว ทาส" : null; }
-        } else if (battery < LOW_BATTERY && !charging && n < 5) { pose = "sad"; say = i == EURO ? "แอะ... (ชาร์จด้วย)" : "ชาร์จมือถือด้วย"; }
+            else { pose = nap(i); say = n == 1 ? i == EURO ? "แอะ (มานอนกอดกันค่ะ)" : "นอนได้แล้ว ทาส" : null; }
+        } else if (battery < LOW_BATTERY && !charging && n < 5) { pose = "sad"; say = i == EURO ? "แอะ... (ชาร์จด้วยค่ะ)" : "ชาร์จมือถือด้วย"; }
         else if (n < 4) { pose = "idle"; say = n == 0 ? pick(LIFE[i]) : null; }
-        else if (n < 6) { pose = nap(i); say = i == FERRERO ? "ลำโพงนี้ของฉัน" : i == EURO ? "แอะ (ขอพุงอุ่นๆ)" : null; }
-        else if (n == 6) { pose = "happy"; say = i == EURO ? "แอะ~ (รักทาสนะ)" : i == FERRERO ? "แอออ้~ พ่อจ๋า" : "รักทาสนะ"; }
-        else if (n == 7) { pose = "eat"; say = i == EURO ? "แอะๆ (อร่อย)" : "ง่ำๆ อร่อย"; }
+        else if (n < 6) { pose = nap(i); say = i == FERRERO ? "ลำโพงนี้ของฉัน" : i == EURO ? "แอะ (ขอพุงอุ่นๆค่ะ)" : null; }
+        else if (n == 6) { pose = "happy"; say = i == EURO ? "แอะ~ (รักทาสนะคะ)" : i == FERRERO ? "แอออ้~ พ่อจ๋า" : "รักทาสนะ"; }
+        else if (n == 7) { pose = "eat"; say = i == EURO ? "แอะๆ (อร่อยค่ะ)" : "ง่ำๆ อร่อย"; }
         else if (speak && who == ALL && n == 8) { idle(i, now); play(Banter.any(rnd), now, false); return; }
         else { trick(i, n == 8, now, speak); if (speak) nextTalk = now + 25000; return; }
         long ms = pose.equals("idle") || pose.equals(nap(i)) ? 9000 + rnd.nextInt(9000) : 5000;
@@ -126,7 +126,7 @@ public final class Scene {
     }
     private String pick(String... s) { return s[rnd.nextInt(s.length)]; }
 
-    private static final String[][] LIFE = {{"มองอะไร มีเรื่องเหรอ", "อมิตาพุทธ โยม", "วันนี้จะชนะ CEO"}, {"...", "ชามว่าง! ใครดูแล!", "ไปหาเงินมาซื้อขนม"}, {"แอะ", "แอะ แอะ (อุ้มหน่อย)", "แอะ (มาเบียดกัน)"}, {"แอออ้~", "น่ารำคาญ", "พ่ออยู่ไหน"}};
+    private static final String[][] LIFE = {{"มองอะไร มีเรื่องเหรอ", "อมิตาพุทธ โยม", "วันนี้จะชนะ CEO"}, {"...", "ชามว่าง! ใครดูแล!", "ไปหาเงินมาซื้อขนม"}, {"แอะ", "แอะ แอะ (อุ้มหน่อยค่ะ)", "แอะ (มาเบียดกันค่ะ)"}, {"แอออ้~", "น่ารำคาญ", "พ่ออยู่ไหน"}};
     private void idle(int i, long now) { act(i, "idle", now, 3000, null); }
 
     /** Every cat's own moves (the first two are the same as on the watch face). Returns the sound that goes with the move. */
@@ -134,7 +134,7 @@ public final class Scene {
         String pose, say, sound; boolean rev = false;
         if (i == HIGHLOW)      { pose = first ? "butt" : "slap";  say = first ? "โหม่ง! โป๊ก!" : "หมัดเกรียน! ป้าบ!"; sound = first ? "pow" : "highlow_angry"; }
         else if (i == CHIRO)   { pose = first ? "rant" : "groom"; say = first ? pick("ประชุมด่วน! เดี๋ยวนี้!", "งานเสร็จยัง! ทาส!", "ใครทำชามว่าง! ใคร!") : "คัน ขอเกาแป๊บ"; sound = first ? pick("chiro_talk1", "chiro_talk2", "chiro_talk3") : "chiro_scratch"; }
-        else if (i == EURO)    { pose = first ? "queen" : "belly"; say = first ? "แอะ! (มงลงแล้วค่ะ)" : "แอะ~ (เกาพุงหน่อย)"; sound = first ? "euro_talk3" : "euro_love"; }
+        else if (i == EURO)    { pose = first ? "queen" : "belly"; say = first ? "แอะ! (มงลงแล้วค่ะ)" : "แอะ~ (เกาพุงหน่อยค่ะ)"; sound = first ? "euro_talk3" : "euro_love"; }
         else if (first && rnd.nextBoolean()) { pose = "play"; say = "บรื้นๆๆๆๆๆ!"; sound = "ferrero_rev"; rev = true; }
         else                   { pose = first ? "spook" : "sleep"; say = first ? "ผีสิงมาแล้ว~" : "แอออ้ ลำโพงฉัน"; sound = first ? "ferrero_talk3" : "ferrero_talk1"; }
         act(i, pose, now, rev ? 2600 : 5000, speak ? say : null); cats[i].rev = rev;

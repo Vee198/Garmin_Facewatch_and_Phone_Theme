@@ -29,7 +29,10 @@ with zipfile.ZipFile(out, "w") as z:
     add(z, "description.xml", desc); add(z, "icons", ic.getvalue())
     add(z, "wallpaper/default_wallpaper.jpg", jpg(home)); add(z, "wallpaper/default_lock_wallpaper.jpg", jpg(lock))
     snd = lambda n: open(os.path.join(ROOT, "build", "theme_sounds", n + ".mp3"), "rb").read()
-    add(z, "ringtones/notification.mp3", snd("notify_euro")); add(z, "ringtones/alarm.mp3", snd("alarm_chiro"))        # Euro says "ae ae", Chiro wakes you. Folder names as in older MIUI themes; not in Xiaomi's current guide, so untested
+    import subprocess
+    row = [l.rstrip("\n").split("\t") for l in open(os.path.join(SHOT, "lines.txt"), encoding="utf-8")]; own = next(i for c, i, t in row if c == "euro" and "มีข้อความ" in t)
+    add(z, "ringtones/notification.mp3", subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(RES, "raw", "say_euro_%s.ogg" % own), "-map_metadata", "-1", "-c:a", "libmp3lame", "-b:a", "128k", "-f", "mp3", "-"], check=True, capture_output=True).stdout)
+    add(z, "ringtones/alarm.mp3", snd("alarm_chiro"))        # Euro says there is a message, Chiro wakes you. Folder names as in older MIUI themes; not in Xiaomi's current guide, so untested
     s = lambda im: im.resize((720, 1559), Image.LANCZOS)
     for n, im in (("preview_launcher_0", home), ("preview_lockscreen_0", lock), ("preview_icons_0", sheet), ("preview_cover_0", home)): add(z, "preview/%s.jpg" % n, jpg(s(im)))
 print("CatTheme.mtz", os.path.getsize(out), "bytes,", len(seen), "icon names")

@@ -36,7 +36,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        prefs = getSharedPreferences("cat", MODE_PRIVATE); font = Typeface.createFromAsset(getAssets(), "Itim.ttf");
+        prefs = getSharedPreferences("cat", MODE_PRIVATE); setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC); if (Voice.human(this)) Talker.open(this, () -> {}); font = Typeface.createFromAsset(getAssets(), "Itim.ttf");
         LinearLayout col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL); col.setPadding(dp(20), dp(16), dp(20), dp(28)); col.setGravity(Gravity.CENTER_HORIZONTAL);
         ScrollView root = new ScrollView(this); root.setFitsSystemWindows(true); root.setBackgroundColor(Color.rgb(0xFF, 0xF7, 0xEA)); root.addView(col);
         col.addView(label("บ้านแมว", 30), wide(0));
@@ -52,8 +52,11 @@ public class MainActivity extends Activity {
         CheckBox talk = new CheckBox(this); talk.setText("ให้แมวพูดเองเป็นระยะ"); talk.setTypeface(font); talk.setTextSize(18); talk.setTextColor(Scene.INK); talk.setMinHeight(dp(48)); talk.setChecked(prefs.getBoolean("talk", true));
         talk.setOnCheckedChangeListener((v, on) -> { prefs.edit().putBoolean("talk", on).apply(); preview.scene.talk = on; });
         col.addView(talk, wide(6));
-        CheckBox sound = new CheckBox(this); sound.setText("เสียงแมว (เงียบเองเมื่อเครื่องปิดเสียง)"); sound.setTypeface(font); sound.setTextSize(18); sound.setTextColor(Scene.INK); sound.setMinHeight(dp(48)); sound.setChecked(prefs.getBoolean("sound", true));
+        CheckBox sound = new CheckBox(this); sound.setText("เปิดเสียงแมว"); sound.setTypeface(font); sound.setTextSize(18); sound.setTextColor(Scene.INK); sound.setMinHeight(dp(48)); sound.setChecked(prefs.getBoolean("sound", true));
         sound.setOnCheckedChangeListener((v, on) -> prefs.edit().putBoolean("sound", on).apply()); col.addView(sound, wide(0));
+        CheckBox always = new CheckBox(this); always.setText("วอลเปเปอร์/วิดเจ็ตดังแม้เครื่องปิดเสียง"); always.setTypeface(font); always.setTextSize(18); always.setTextColor(Scene.INK); always.setMinHeight(dp(48)); always.setChecked(prefs.getBoolean("always", false));
+        always.setOnCheckedChangeListener((v, on) -> prefs.edit().putBoolean("always", on).apply()); col.addView(always, wide(0));
+        TextView check = button("ตรวจเสียง", false); check.setOnClickListener(v -> soundCheck()); col.addView(check, tall(6)); report = label("", 15); report.setTextIsSelectable(true); col.addView(report, wide(4));
         LinearLayout kind = new LinearLayout(this); kind.setGravity(Gravity.CENTER); col.addView(kind, wide(4)); TextView[] k = new TextView[2];
         for (int i = 0; i < 2; i++) { final boolean h = i == 0; k[i] = button(h ? "พูดเสียงคน" : "ร้องเสียงแมว", h == Voice.human(this)); LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(48), 1); lp.setMargins(dp(4), 0, dp(4), 0); kind.addView(k[i], lp);
             k[i].setOnClickListener(v -> { prefs.edit().putBoolean("human", h).apply(); paint(k[0], h); paint(k[1], !h); Voice.cut(); if (h) sample(Scene.CHIRO); else Voice.play(this, "chiro_talk1"); }); }
@@ -106,10 +109,25 @@ public class MainActivity extends Activity {
         }
     }
     @Override protected void onPause() { super.onPause(); Voice.hush(); Voice.cut(); }
+    private TextView report;
+    /** Plays one cat sound, then one spoken line, then writes down everything that decides whether they can be heard. */
+    void soundCheck() {
+        report.setText("1. เสียงแมว... 2. เสียงคน..."); Voice.cut(); if (!Voice.on(this)) { report.setText("ปิดสวิตช์ \"เปิดเสียงแมว\" อยู่"); return; }
+        Voice.play(this, "chiro_talk1");
+        report.postDelayed(() -> Talker.open(this, () -> { if (Talker.state == Talker.READY) Talker.say(this, Scene.CHIRO, Tones.HELLO[Scene.CHIRO], null); }), 1600);
+        report.postDelayed(() -> report.setText(soundReport()), 9000);
+    }
+    /** Every value is read from the phone at this moment. */
+    String soundReport() {
+        android.media.AudioManager a = getSystemService(android.media.AudioManager.class); int m = a.getRingerMode();
+        return "ผลตรวจ v1.6\nเสียงสื่อ " + Voice.volume(this) + "/" + a.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC) + "   เครื่อง: " + (m == 2 ? "เสียงปกติ" : m == 1 ? "สั่น" : "เงียบ") + (m == 2 && Voice.ringerOff(this) ? " (ห้ามรบกวน)" : "") + (Voice.inCall(this) ? " กำลังโทร" : "")
+            + "\nไฟล์เสียงที่โหลดไม่ได้ " + Voice.broken + "\nตัวอ่าน " + Talker.engine() + "\nเสียงไทย: " + (Talker.state == Talker.READY ? "ใช้ได้ คนพากย์ " + Talker.speakers() : "ใช้ไม่ได้") + (Talker.trouble.isEmpty() ? "" : " (" + Talker.trouble + ")");
+    }
     /** Speaks in the settings, or tells why it cannot. */
     private void speak(int who, String line) {
-        if (Voice.phoneSilent(this)) { toast("โทรศัพท์ปิดเสียงอยู่"); return; }
-        Talker.open(this, () -> { if (Talker.state == Talker.READY) Talker.say(this, who, line); else noThai(); });
+        if (Voice.volume(this) == 0) { toast("ระดับเสียงสื่อเป็น 0 กดปุ่มเพิ่มเสียงข้างเครื่อง"); return; }
+        int own = Voice.recorded(this, who, line); if (own != 0) { Voice.cut(); Voice.speech(this, who, own); return; }
+        Talker.open(this, () -> { if (Talker.state == Talker.READY) Talker.say(this, who, line, () -> Voice.play(this, Scene.ID[who] + "_talk1")); else noThai(); });
     }
     private void sample(int who) { speak(who, Tones.HELLO[who]); }
     private void noThai() {
@@ -119,7 +137,12 @@ public class MainActivity extends Activity {
     }
     private void nextSpeaker(int who) {
         Talker.open(this, () -> {
-            if (Talker.state != Talker.READY) { noThai(); return; }
+            if (Talker.state != Talker.READY) { if (Voice.raw(this, "say_" + Scene.ID[who] + "_" + Talker.id(Talker.spoken(who, Tones.HELLO[who]))) != 0) { toast("เสียงประจำตัว (เครื่องไม่มีเสียงไทยอื่น)"); sample(who); } else noThai(); return; }
+            boolean has = who == Scene.EURO || who == Scene.FERRERO, phone = prefs.getBoolean("phone" + who, false); int count = Math.max(1, Talker.speakers());
+            if (has) {                                                             // own voice, then each speaker of the phone, then her own again
+                int s = phone ? prefs.getInt("speaker" + who, 0) + 1 : 0; boolean own = phone && s >= count; prefs.edit().putBoolean("phone" + who, !own).putInt("speaker" + who, own ? 0 : s).apply();
+                toast(own ? "เสียงประจำตัว" : "เสียงจากเครื่อง " + (s + 1) + " จาก " + count); Voice.cut(); sample(who); return;
+            }
             int n = Talker.speakers(); if (n < 2) toast("เครื่องนี้มีคนพากย์ไทยแค่เสียงเดียว ใช้แถบทุ้มแหลมแทน");
             else { int s = (Talker.speaker(this, who) + 1) % n; prefs.edit().putInt("speaker" + who, s).apply(); toast("คนพากย์ที่ " + (s + 1) + " จาก " + n); }        // n = Thai speakers the phone's engine reports
             sample(who);

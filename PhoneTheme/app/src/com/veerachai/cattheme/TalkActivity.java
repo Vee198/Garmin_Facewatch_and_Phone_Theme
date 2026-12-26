@@ -32,6 +32,7 @@ public abstract class TalkActivity extends Activity {
     int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
     void show(View cats) {
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC); if (Voice.human(this)) Talker.open(this, () -> {});
         font = Typeface.createFromAsset(getAssets(), "Itim.ttf");
         FrameLayout root = new FrameLayout(this); root.setBackgroundColor(Color.rgb(0xFF, 0xF7, 0xEA)); root.setFitsSystemWindows(true); root.addView(cats);
         LinearLayout col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL); col.setPadding(dp(16), 0, dp(16), dp(14));
@@ -45,7 +46,7 @@ public abstract class TalkActivity extends Activity {
     }
     private void paint(View v, boolean on) { GradientDrawable g = new GradientDrawable(); g.setCornerRadius(dp(10)); g.setColor(on ? Color.rgb(0xFF, 0xC9, 0x3C) : Color.WHITE); g.setStroke(dp(2), Scene.INK); v.setBackground(g); }
 
-    @Override protected void onResume() { super.onResume(); note.setText(!Voice.on(this) ? "ปิดเสียงแมวไว้ในหน้าตั้งค่า" : Voice.phoneSilent(this) ? "โทรศัพท์ปิดเสียงอยู่ แมวเลยไม่ร้อง" : ""); }
+    @Override protected void onResume() { super.onResume(); note.setText(!Voice.on(this) ? "ปิดเสียงแมวไว้ในหน้าตั้งค่า" : Voice.volume(this) == 0 ? "ระดับเสียงสื่อเป็น 0 กดปุ่มเพิ่มเสียงข้างเครื่อง" : ""); }
     @Override protected void onPause() { super.onPause(); stop(); hush(); }
     @Override protected void onDestroy() { if (ear != null) ear.destroy(); super.onDestroy(); }
 

@@ -21,3 +21,5 @@
 - นาฬิกา: คัดลอก `Config.example.txt` เป็น `source/Config.mc` ใน `CatFace` และ `SpendCat` ก่อน แล้ว Build ใน VS Code
 
 ฟอนต์ Itim: SIL Open Font License 1.1
+
+เสียงพูดรถถังและเฟอเรโร่: สังเคราะห์จาก VachanaTTS (MIT, huggingface.co/VIZINTZOR/VachanaTTS)

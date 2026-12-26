@@ -18,10 +18,10 @@ import java.io.OutputStream;
 final class Tones {
     private Tones() {}
     static final String[] KIND = {"notify", "alarm"}, FOLDER = {"Notifications/", "Alarms/"}, THAI = {"แจ้งเตือน", "ปลุก"};
-    static final String[] HELLO = {"อมิตาพุทธ โยม หมัดเกรียนมาแล้ว", "หึ... งานเสร็จยัง! ทาส!", "แอะ แอะ~", "แอออ้! ลูกพ่อมาแล้ว บรื้นๆๆ"};
+    static final String[] HELLO = {"อมิตาพุทธ โยม หมัดเกรียนมาแล้ว", "หึ... งานเสร็จยัง! ทาส!", "แอะ! (สวัสดีค่ะ Miss Galaxy ค่ะ)", "แอออ้! ลูกพ่อมาแล้ว บรื้นๆๆ"};
     /** Words of the human tones, [notification, alarm][cat]. */
-    static final String[][] LINE = {{"อมิตาพุทธ มีข้อความเข้า", "มีข้อความ! อ่านเดี๋ยวนี้!", "แอะ แอะ!", "แอออ้! มีข้อความมา"},
-        {"ตื่นได้แล้วโยม! เดี๋ยวโดนหมัดเกรียน!", "ตื่น! ตื่น! ประชุมด่วน! เดี๋ยวนี้! ทาส!", "แอะ! แอะ! แอะๆๆ! แอะ!", "แอออ้! ตื่นมาเลี้ยงฉัน! บรื้นๆๆ!"}};
+    static final String[][] LINE = {{"อมิตาพุทธ มีข้อความเข้า", "มีข้อความ! อ่านเดี๋ยวนี้!", "แอะ แอะ! (มีข้อความค่ะ)", "แอออ้! มีข้อความมา"},
+        {"ตื่นได้แล้วโยม! เดี๋ยวโดนหมัดเกรียน!", "ตื่น! ตื่น! ประชุมด่วน! เดี๋ยวนี้! ทาส!", "แอะ แอะ! (ตื่นได้แล้วค่ะ คนสวยรออยู่ค่ะ)", "แอออ้! ตื่นมาเลี้ยงฉัน! บรื้นๆๆ!"}};
     interface Done { void done(int saved, String error); }
 
     /** Saves the 8 tones: cat sounds from the app, or lines read by the phone's Thai voice with each cat's pitch. */
@@ -32,7 +32,9 @@ final class Tones {
     }
     private static void record(Context c, int j, Done done) {
         if (j == 8) { done.done(8, null); return; }
-        int k = j / 4, i = j % 4; File f = new File(c.getCacheDir(), "tone.wav"); String l = LINE[k][i];
+        int k = j / 4, i = j % 4, own = Voice.recorded(c, i, LINE[k][i]);
+        if (own != 0) { try { put(c, k, i, "_voice", "ogg", "audio/ogg", c.getResources().openRawResource(own)); } catch (IOException | RuntimeException e) { done.done(j, e.getMessage()); return; } record(c, j + 1, done); return; }
+        File f = new File(c.getCacheDir(), "tone.wav"); String l = LINE[k][i];
         Talker.toFile(c, i, k == 0 ? l : l + " , " + l + " , " + l, f, ok -> {                                   // an alarm says it three times; the Clock app repeats the file
             try { if (!ok || f.length() == 0) throw new IOException("ตัวอ่านเสียงอัดไฟล์ไม่ได้"); put(c, k, i, "_human", "wav", "audio/x-wav", new FileInputStream(f)); }
             catch (IOException | RuntimeException e) { done.done(j, e.getMessage()); return; } finally { f.delete(); }

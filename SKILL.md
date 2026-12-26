@@ -12,3 +12,4 @@
 11. **New scene or answer**: add steps to `FIGHTS`/`CHATS` or lines to `ANSWER` in `Banter.java` (keep lines under about 24 letters). New topic: same position in `WORDS` and `ANSWER`. The test checks sound files, pictures and width.
 12. **Change a sound**: the `S` table in `make_sounds.py`; loudness per cat in `LOUD`. The test `gangScreen` writes a film to `build/shots/film` with `sounds.txt` (time, sound) for a demo video.
 13. **Human voice sounds wrong**: pitch and pace in `Talker.PITCH`/`PACE`; words the phone misreads in `Talker.spoken()` (test `everyLineCanBeReadAloud`). Words of the tones: `Tones.LINE`.
+14. **Change what Euro or Ferrero say**: edit the Java line, run `build.sh` (the test fails and writes `build/shots/lines.txt`), run `python tools/make_voice.py build/shots/lines.txt check`, run `build.sh` again. Voice character: `WHO` in that file. The first run downloads the model (63 MB) to `$VOICE_TMP/voices`.

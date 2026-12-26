@@ -149,17 +149,31 @@ public class SceneTest {
     static void engine(int result) throws Exception { java.lang.reflect.Field f = Talker.class.getDeclaredField("tts"); f.setAccessible(true); org.robolectric.shadows.ShadowTextToSpeech.addLanguageAvailability(new Locale("th", "TH")); Shadows.shadowOf((android.speech.tts.TextToSpeech) f.get(null)).getOnInitListener().onInit(result); Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); }
     @Test public void speaksThaiOrFallsBackToMeowing() throws Exception {
         android.content.Context c = RuntimeEnvironment.getApplication(); c.getSystemService(android.media.AudioManager.class).setRingerMode(2);
-        Voice.say(c, Scene.CHIRO, "ไล่ออก! ป้าบ!", "chiro_angry"); assertEquals("waits for the engine", "", Talker.last); engine(0); assertEquals(Talker.READY, Talker.state); assertEquals("ไล่ออก! ป้าบ!", Talker.last);
-        Voice.say(c, Scene.EURO, "แอะ แอะ (ขอเบียดหน่อย)", "euro_talk2"); assertEquals("แอะ แอะ", Talker.last);
+        Voice.say(c, Scene.CHIRO, "ไล่ออก! ป้าบ!", "chiro_angry"); assertEquals("waits for the engine", "", Talker.last); engine(0); c.getSharedPreferences("cat", 0).edit().putBoolean("phone3", true).commit(); assertEquals(Talker.READY, Talker.state); assertEquals("ไล่ออก! ป้าบ!", Talker.last);
+        Voice.say(c, Scene.EURO, "แอะ แอะ (ขอเบียดหน่อยค่ะ)", "euro_talk2"); assertNotEquals("own voice, not the phone's", "แอะ แอะ ขอเบียดหน่อยค่ะ", Talker.last);
         Voice.say(c, Scene.FERRERO, "บรื้นๆๆๆๆๆ!", "ferrero_rev"); assertEquals("บรื้น บรื้น บรื้น!", Talker.last); assertEquals("engine underneath", "ferrero_rev", Voice.last);
         c.getSystemService(android.media.AudioManager.class).setRingerMode(1); Voice.say(c, 0, "โอ๊ย", "pow"); assertNotEquals("โอ๊ย", Talker.last); c.getSystemService(android.media.AudioManager.class).setRingerMode(2);
-        freshVoice(); Voice.say(c, Scene.CHIRO, "มา", "chiro_talk1"); engine(-1); assertEquals(Talker.NO_THAI, Talker.state); assertEquals("meows instead", "chiro_talk1", Voice.last); assertEquals("", Talker.last);
+        freshVoice(); Voice.say(c, Scene.CHIRO, "มา", "chiro_talk1"); engine(-1); if (Talker.state == Talker.STARTING) engine(-1); assertEquals(Talker.NO_THAI, Talker.state); assertEquals("meows instead", "chiro_talk1", Voice.last); assertEquals("", Talker.last);
     }
-    @Test public void everyLineCanBeReadAloud() {
+    @Test public void everyLineCanBeReadAloud() throws Exception {
         List<String[]> all = new ArrayList<>(); for (Banter.Step[][] g : new Banter.Step[][][]{Banter.FIGHTS, Banter.CHATS}) for (Banter.Step[] x : g) for (Banter.Step q : x) all.add(new String[]{"" + q.who, q.say});
         for (int w = 0; w < 4; w++) { for (String[][] t : Banter.ANSWER) for (int k = 2; k < t[w].length; k++) all.add(new String[]{"" + w, t[w][k]}); for (String[] z : Tease.SAY[w]) for (String l : z) all.add(new String[]{"" + w, l}); all.add(new String[]{"" + w, Tones.HELLO[w]}); for (String[] l : Tones.LINE) all.add(new String[]{"" + w, l[w]}); }
-        for (String[] l : all) { String t = Talker.spoken(Integer.parseInt(l[0]), l[1]); assertFalse(l[1], t.isEmpty()); assertFalse(l[1] + " -> " + t, t.matches(".*([()~]|555|ๆๆ|CEO|XXXL).*")); if (l[0].equals("2")) assertTrue(l[1] + " -> " + t, t.matches("(แอะ|[ !?,]|งั่ม)+")); }
+        for (String[] l : all) { String t = Talker.spoken(Integer.parseInt(l[0]), l[1]); assertFalse(l[1], t.isEmpty()); assertFalse(l[1] + " -> " + t, t.matches(".*([()~]|555|ๆๆ|CEO|XXXL).*")); if (l[0].equals("2")) assertTrue(l[1], t.startsWith("แอะ")); }
+        for (String l : new String[]{"แอะ! (มงลงแล้วค่ะ)", "แอะ~ (เกาพุงหน่อยค่ะ)"}) all.add(new String[]{"2", l}); for (String l : new String[]{"บรื้นๆๆๆๆๆ!", "ผีสิงมาแล้ว~", "แอออ้ ลำโพงฉัน"}) all.add(new String[]{"3", l});             // Scene.trick
+        Map<String, String> out = new TreeMap<>(); for (String[] l : all) if (l[0].compareTo("2") >= 0) { String t = Talker.spoken(Integer.parseInt(l[0]), l[1]); out.put(Scene.ID[Integer.parseInt(l[0])] + "\t" + Talker.id(t), t); }
+        try (PrintWriter w = new PrintWriter(System.getProperty("shots") + "/lines.txt", "UTF-8")) { for (Map.Entry<String, String> x : out.entrySet()) w.println(x.getKey() + "\t" + x.getValue()); }
+        for (Map.Entry<String, String> x : out.entrySet()) assertTrue("run tools/make_voice.py, no voice for " + x.getValue(), Voice.raw(RuntimeEnvironment.getApplication(), "say_" + x.getKey().replace('\t', '_')) != 0);
         assertEquals("", Talker.spoken(1, "..."));
     }
     @Test public void humanTonesUseEachCatsPitch() { android.content.Context c = RuntimeEnvironment.getApplication(); Set<Integer> p = new HashSet<>(); for (int i = 0; i < 4; i++) p.add(Talker.pitch(c, i)); assertEquals(4, p.size()); c.getSharedPreferences("cat", 0).edit().putInt("pitch1", 60).commit(); assertEquals(60, Talker.pitch(c, 1)); }
+    @Test public void insideTheAppTheyAnswerEvenOnSilent() throws Exception {
+        android.content.Context app = RuntimeEnvironment.getApplication(); app.getSystemService(android.media.AudioManager.class).setRingerMode(0); PlayActivity a = Robolectric.buildActivity(PlayActivity.class).setup().get(); engine(0);
+        Voice.say(a, 0, "มา", "highlow_talk1"); assertEquals("มา", Talker.last); Talker.last = ""; Voice.say(app, 0, "มา", "highlow_talk1"); assertEquals("wallpaper and widgets stay quiet", "", Talker.last);
+        app.getSharedPreferences("cat", 0).edit().putBoolean("always", true).commit(); Voice.say(app, 0, "มา", "highlow_talk1"); assertEquals("unless told", "มา", Talker.last);
+    }
+    @Test public void aDeadSpeechEngineMeansMeowing() throws Exception {
+        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get(); engine(0); Voice.last = ""; int[] meow = {0}; Talker.say(a, 1, "มา", () -> meow[0]++); Talker.failed("x"); assertEquals(1, meow[0]); Talker.failed("y"); assertEquals("only once per line", 1, meow[0]); assertEquals(Talker.NO_THAI, Talker.state);
+        Voice.say(a, 1, "มา", "chiro_talk2"); assertEquals("chiro_talk2", Voice.last); assertTrue(a.soundReport(), a.soundReport().contains("ใช้ไม่ได้ (y)"));
+        freshVoice(); Voice.say(a, 1, "มา", "chiro_talk3"); Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(2 * Talker.START_MS + 500)); assertEquals("an engine that never starts", Talker.NO_THAI, Talker.state); assertEquals("chiro_talk3", Voice.last);
+    }
 }
